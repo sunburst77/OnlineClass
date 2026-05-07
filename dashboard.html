@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마이페이지 – 온라인 클래스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe',
+              300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6',
+              600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: "Noto Sans KR", sans-serif; letter-spacing: -0.03em; font-weight: 400; }
+    .emboss-btn {
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.22), inset -1px -1px 0px rgba(0,0,0,0.4);
+    }
+    .emboss-btn:hover {
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.30), inset -1px -1px 0px rgba(0,0,0,0.5);
+    }
+    .btn-glow-blue { box-shadow: 0 0 16px rgba(59,130,246,0.55), 0 0 32px rgba(59,130,246,0.25); }
+    .glass-top-line {
+      position: absolute; top: 0; left: 8%; right: 8%; height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.78), rgba(147,197,253,0.9), rgba(255,255,255,0.72), rgba(255,255,255,0));
+      opacity: 0.85; z-index: 20;
+    }
+    .glass-top-line::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+      background: linear-gradient(180deg, rgba(191,219,254,0.28), rgba(191,219,254,0)); filter: blur(3px);
+    }
+    .avatar-glass {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.22), inset -1px -1px 0 rgba(0,0,0,0.32), 0 8px 18px rgba(2,6,23,0.35);
+    }
+    .nav-glass {
+      background: transparent;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.05);
+    }
+    /* 프로필 헤더 — 파란 그라디언트 강조 */
+    .profile-header-card {
+      background: linear-gradient(135deg, rgba(37,99,235,0.18) 0%, rgba(15,23,42,0.85) 60%);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: inset 1px 1px 0 rgba(147,197,253,0.22), inset -1px -1px 0 rgba(0,0,0,0.55),
+                  0 12px 40px rgba(0,0,0,0.45), 0 0 60px rgba(37,99,235,0.08);
+    }
+    /* 탭 패널 콘텐츠 — 더 어두운 배경으로 헤더와 분리 */
+    .panel-card {
+      background: rgba(2,6,23,0.65);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.10), inset -1px -1px 0 rgba(0,0,0,0.6), 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .input-dark { background: rgba(255,255,255,0.05); box-shadow: inset 0 1px 3px rgba(0,0,0,0.3); }
+    .input-dark:focus {
+      background: rgba(255,255,255,0.08);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 0 0 2px rgba(59,130,246,0.4);
+    }
+    .orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .stat-number {
+      background: linear-gradient(180deg, #ffffff 0%, #93c5fd 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    /* 사이드바 메뉴 */
+    .sidebar-menu {
+      background: rgba(2,6,23,0.75);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,0.10), inset -1px -1px 0 rgba(0,0,0,0.5), 0 8px 32px rgba(0,0,0,0.35);
+    }
+    .menu-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 16px; border-radius: 10px; width: 100%;
+      font-size: 0.875rem; color: rgba(255,255,255,0.4);
+      transition: color 0.16s, background 0.16s, box-shadow 0.16s;
+      text-align: left; cursor: pointer; background: transparent;
+      box-shadow: none;
+    }
+    .menu-item:hover { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.04); }
+    .menu-item.active {
+      color: #fff;
+      background: rgba(59,130,246,0.14);
+      box-shadow: inset 0 1px 0 rgba(147,197,253,0.28), inset 0 -1px 0 rgba(0,0,0,0.15),
+                  inset 1px 0 0 rgba(255,255,255,0.04), inset -1px 0 0 rgba(0,0,0,0.1);
+    }
+    .menu-item.active svg { color: #93c5fd; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 사이드바 구분선 */
+    .menu-divider {
+      height: 1px; background: rgba(255,255,255,0.06); margin: 8px 0;
+    }
+    /* 모바일: 사이드바를 가로 스크롤 메뉴로 */
+    @media (max-width: 767px) {
+      .sidebar-menu { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 8px; }
+      .sidebar-menu > p { display: none; }
+      .menu-divider { width: 1px; height: auto; margin: 0 4px; }
+      .menu-item { flex-shrink: 0; border-radius: 8px; }
+      .menu-item.active {
+        box-shadow: inset 0 1px 0 rgba(147,197,253,0.28), inset 0 -1px 0 rgba(0,0,0,0.15),
+                    inset 1px 0 0 rgba(255,255,255,0.04), inset -1px 0 0 rgba(0,0,0,0.1);
+      }
+    }
+  </style>
+</head>
+<body class="bg-black min-h-screen text-white relative">
+
+  <!-- 배경 오브 -->
+  <div class="orb w-[500px] h-[500px] bg-primary-600/15 top-[-10%] left-[10%]"></div>
+  <div class="orb w-[350px] h-[350px] bg-primary-400/8 bottom-[5%] right-[5%]"></div>
+
+  <!-- 네비게이션 -->
+  <nav class="nav-glass fixed top-0 inset-x-0 z-50">
+    <div class="max-w-5xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-white/70 text-sm font-light hover:text-white transition-colors">&larr; 온라인 클래스</a>
+      <div class="flex items-center gap-3">
+        <span id="nav-user-label" class="text-white/50 text-xs max-w-[8rem] truncate hidden sm:inline"></span>
+        <button type="button" id="btn-signout" class="text-white/40 text-xs hover:text-white/70 transition-colors px-1">로그아웃</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 메인 -->
+  <main class="relative z-10 max-w-5xl mx-auto px-6 md:px-10 pt-24 pb-20">
+
+    <!-- ── 프로필 헤더 ── -->
+    <div class="profile-header-card relative rounded-2xl overflow-hidden mb-6">
+      <div class="glass-top-line"></div>
+      <div class="px-8 py-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
+
+        <!-- 아바타 -->
+        <div class="relative flex-shrink-0">
+          <button type="button" onclick="openProfileAvatarPicker()" class="block rounded-full focus:outline-none">
+            <div id="profile-avatar" class="avatar-glass w-20 h-20 rounded-full flex items-center justify-center">
+              <span id="profile-avatar-char" class="text-primary-300 text-2xl font-light">?</span>
+            </div>
+          </button>
+          <input id="profile-avatar-input" type="file" accept="image/*" class="hidden" onchange="onProfileAvatarSelected(event)">
+          <div class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-primary-500/80 flex items-center justify-center pointer-events-none">
+            <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 이름·이메일·통계 -->
+        <div class="flex-1 text-center sm:text-left">
+          <h2 class="text-xl font-light text-white" id="profile-header-name">이름</h2>
+          <p class="mt-1 text-white/35 text-xs" id="profile-header-email"></p>
+
+          <div class="flex items-center justify-center sm:justify-start gap-6 mt-5">
+            <div class="text-center">
+              <p class="stat-number text-2xl font-light" id="profile-stat-courses">0</p>
+              <p class="text-white/30 text-xs mt-0.5">수강 중</p>
+            </div>
+            <div class="w-px h-8 bg-white/10"></div>
+            <div class="text-center">
+              <p class="stat-number text-2xl font-light" id="profile-stat-posts">0</p>
+              <p class="text-white/30 text-xs mt-0.5">게시글</p>
+            </div>
+            <div class="w-px h-8 bg-white/10"></div>
+            <div class="text-center">
+              <p class="stat-number text-2xl font-light" id="profile-stat-comments">0</p>
+              <p class="text-white/30 text-xs mt-0.5">댓글</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 사이드바 + 콘텐츠 2열 레이아웃 ── -->
+    <div class="flex flex-col md:flex-row gap-5 items-start">
+
+      <!-- 왼쪽 사이드바 메뉴 -->
+      <aside class="sidebar-menu w-full md:w-52 flex-shrink-0 rounded-2xl p-3 flex flex-col gap-0.5">
+
+        <p class="text-white/20 text-[10px] tracking-widest uppercase px-3 pt-1 pb-2">메뉴</p>
+
+        <button type="button" data-tab="courses" class="menu-item active">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+          <span>수강 강좌</span>
+        </button>
+
+        <button type="button" data-tab="posts" class="menu-item">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>
+          </svg>
+          <span>내 게시글</span>
+        </button>
+
+        <div class="menu-divider"></div>
+
+        <button type="button" data-tab="profile" class="menu-item">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+          </svg>
+          <span>프로필 편집</span>
+        </button>
+
+      </aside>
+
+      <!-- 오른쪽 콘텐츠 -->
+      <div class="flex-1 min-w-0">
+
+        <!-- 탭 패널: 수강 강좌 -->
+        <div id="panel-courses" class="tab-panel active">
+          <div class="panel-card relative rounded-2xl overflow-hidden p-8">
+            <div class="glass-top-line"></div>
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="text-base font-light text-white">수강 중인 강좌</h3>
+              <a href="index.html#courses" class="text-primary-400 text-xs hover:text-primary-300 transition-colors">강좌 더 보기 &rarr;</a>
+            </div>
+            <div id="dash-enrollments">
+              <p class="text-white/30 text-sm text-center py-10">로딩 중…</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 탭 패널: 내 게시글 -->
+        <div id="panel-posts" class="tab-panel">
+          <div class="panel-card relative rounded-2xl overflow-hidden p-8">
+            <div class="glass-top-line"></div>
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="text-base font-light text-white">내 게시글</h3>
+              <a href="community.html" class="text-primary-400 text-xs hover:text-primary-300 transition-colors">커뮤니티 보기 &rarr;</a>
+            </div>
+            <div id="dash-posts">
+              <p class="text-white/30 text-sm text-center py-10">로딩 중…</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 탭 패널: 프로필 편집 -->
+        <div id="panel-profile" class="tab-panel">
+          <div class="panel-card relative rounded-2xl overflow-hidden">
+            <div class="glass-top-line"></div>
+            <form id="profile-form" class="flex flex-col gap-4 p-8" onsubmit="event.preventDefault(); saveProfile();">
+
+          <p class="text-white/35 text-xs tracking-wider uppercase mb-1">기본 정보</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-white/40 text-xs block mb-2">이름</label>
+              <input id="profile-full-name" type="text" autocomplete="name"
+                class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20"
+                placeholder="이름을 입력하세요">
+            </div>
+            <div>
+              <label class="text-white/40 text-xs block mb-2">직업</label>
+              <input id="profile-job" type="text"
+                class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20"
+                placeholder="직업">
+            </div>
+          </div>
+
+          <div>
+            <label class="text-white/40 text-xs block mb-2">자기소개</label>
+            <textarea id="profile-bio" rows="3"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20 resize-none"
+              placeholder="자기소개를 입력하세요"></textarea>
+          </div>
+
+          <div>
+            <label class="text-white/40 text-xs block mb-2">전화번호</label>
+            <input id="profile-phone" type="tel"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20"
+              placeholder="010-0000-0000">
+          </div>
+
+          <!-- 비밀번호 변경 -->
+          <div class="pt-2">
+            <div class="h-px bg-gradient-to-r from-transparent via-white/8 to-transparent mb-5"></div>
+            <div class="flex items-center justify-between mb-3">
+              <p class="text-white/35 text-xs tracking-wider uppercase">비밀번호 변경</p>
+              <span class="text-white/20 text-xs">비워 두면 유지</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input id="profile-new-password" type="password" autocomplete="new-password"
+                class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20"
+                placeholder="새 비밀번호 (6자 이상)">
+              <input id="profile-new-password-confirm" type="password" autocomplete="new-password"
+                class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20"
+                placeholder="새 비밀번호 확인">
+            </div>
+          </div>
+
+          <button id="profile-save-btn" type="submit"
+            class="btn-glow-blue w-full bg-primary-500 text-white font-normal py-3 rounded-lg hover:bg-primary-400 transition-all text-sm disabled:opacity-40 disabled:pointer-events-none mt-2">
+            저장하기
+          </button>
+
+        </form>
+          </div>
+        </div><!-- /panel-profile -->
+
+      </div><!-- /콘텐츠 영역 -->
+    </div><!-- /사이드바+콘텐츠 래퍼 -->
+
+  </main>
+
+  <!-- 토스트 -->
+  <div id="app-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] max-w-md px-4 py-3 rounded-lg text-sm text-white shadow-lg opacity-0 transition-opacity bg-slate-800/95"></div>
+
+  <!-- ========== 줌 강의실 모달 ========== -->
+  <div id="zoom-modal" class="fixed inset-0 z-[100] hidden items-center justify-center" onclick="if(event.target===this){this.classList.add('hidden');this.classList.remove('flex');}" style="background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">
+    <div class="relative w-full max-w-md mx-4 rounded-2xl overflow-hidden" style="background:rgba(15,23,42,0.95);box-shadow:inset 1px 1px 0px rgba(255,255,255,0.15),inset -1px -1px 0px rgba(0,0,0,0.5),0 32px 64px rgba(0,0,0,0.6);">
+      <div class="glass-top-line"></div>
+      <div class="p-8 text-center">
+        <div class="w-14 h-14 mx-auto mb-5 rounded-full flex items-center justify-center" style="background:rgba(59,130,246,0.15);">
+          <svg class="w-7 h-7 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/>
+          </svg>
+        </div>
+        <h3 class="text-white text-lg font-light mb-2">라이브 강의실 입장</h3>
+        <p id="zoom-modal-course-name" class="text-white/50 text-sm mb-6"></p>
+
+        <button type="button" id="zoom-modal-enter"
+          onclick="if(window.__zoomModalUrl){window.location.href=window.__zoomModalUrl;}"
+          class="w-full text-center text-sm text-white font-normal py-3.5 rounded-lg transition-all mb-3 cursor-pointer"
+          style="background:rgba(37,99,235,0.85);box-shadow:0 0 16px rgba(59,130,246,0.55),0 0 32px rgba(59,130,246,0.25);">
+          Zoom 강의실 입장하기
+        </button>
+
+        <button type="button" id="zoom-modal-copy"
+          class="w-full text-sm text-white/60 py-2.5 rounded-lg hover:text-white hover:bg-white/5 transition-all cursor-pointer">
+          링크 복사하기
+        </button>
+
+        <p id="zoom-modal-url-display" class="mt-4 text-white/25 text-xs break-all select-all"></p>
+
+        <button type="button" onclick="document.getElementById('zoom-modal').classList.add('hidden');document.getElementById('zoom-modal').classList.remove('flex');"
+          class="mt-4 text-white/30 text-xs hover:text-white/60 transition-colors cursor-pointer">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+  (function () {
+    var url = window.ONLINE_CLASS_SUPABASE_URL;
+    var key = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+    var sb  = window.supabase;
+    if (!url || !key || !sb) return;
+
+    function authLockBypass(_n, _t, fn) { return fn(); }
+
+    function getAuthStorageKey() {
+      var base = String(url).replace(/\/+$/, '');
+      return 'sb-' + new URL(base + '/auth/v1').hostname.split('.')[0] + '-auth-token';
+    }
+    function readSessionFromStorage() {
+      try {
+        var raw = localStorage.getItem(getAuthStorageKey());
+        if (!raw) return null;
+        var s = JSON.parse(raw);
+        if (s && s.access_token && s.user && s.user.id) return s;
+      } catch (_) {}
+      return null;
+    }
+
+    var client = sb.createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, lock: authLockBypass }
+    });
+
+    (function patchGetSession() {
+      var orig = client.auth.getSession.bind(client.auth);
+      client.auth.getSession = async function () {
+        try {
+          return await Promise.race([
+            orig(),
+            new Promise(function (_, rej) { setTimeout(function () { rej(new Error('to')); }, 1800); })
+          ]);
+        } catch (_) {
+          var s = readSessionFromStorage();
+          return s ? { data: { session: s }, error: null } : { data: { session: null }, error: null };
+        }
+      };
+    })();
+
+    var APP_SLUG = window.APP_SLUG || 'online-class-landing';
+
+    function showToast(msg, isErr) {
+      var el = document.getElementById('app-toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] max-w-md px-4 py-3 rounded-lg text-sm text-white shadow-lg '
+        + (isErr ? 'bg-red-900/90' : 'bg-slate-800/95');
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.style.opacity = '0'; }, 3200);
+    }
+
+    function escapeHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function escapeAttr(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    // ── 줌 강의실 모달 ──
+    window.__zoomModalUrl = '';
+
+    function copyZoomLinkFallback(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function copyZoomModalLink() {
+      var text = String(window.__zoomModalUrl || '').trim();
+      var btn = document.getElementById('zoom-modal-copy');
+      if (!text) {
+        showToast('복사할 링크가 없습니다. 강좌 줌 주소(DB)를 확인해 주세요.', true);
+        return;
+      }
+
+      function markDone() {
+        showToast('링크를 클립보드에 복사했습니다.');
+        if (btn) {
+          btn.textContent = '복사 완료!';
+          clearTimeout(btn._copyLabelT);
+          btn._copyLabelT = setTimeout(function () {
+            btn.textContent = '링크 복사하기';
+          }, 2200);
+        }
+      }
+
+      function usePrompt() {
+        try {
+          window.prompt('링크를 복사하려면 선택 후 Ctrl+C 로 복사하세요.', text);
+        } catch (_) {}
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(markDone).catch(function () {
+          if (copyZoomLinkFallback(text)) markDone();
+          else {
+            showToast('브라우저에서 복사를 막았습니다. 대화 창에서 복사해 주세요.', true);
+            usePrompt();
+          }
+        });
+        return;
+      }
+
+      if (copyZoomLinkFallback(text)) markDone();
+      else {
+        showToast('자동 복사에 실패했습니다. 주소 줄에서 직접 복사하거나 창 안내를 따라 주세요.', true);
+        usePrompt();
+      }
+    }
+
+    function openZoomModal(zoomUrl, courseName) {
+      window.__zoomModalUrl = String(zoomUrl || '').trim();
+      var modal = document.getElementById('zoom-modal');
+      var nameEl = document.getElementById('zoom-modal-course-name');
+      var urlEl = document.getElementById('zoom-modal-url-display');
+      if (!modal) return;
+
+      if (nameEl) nameEl.textContent = courseName || '';
+      if (urlEl) urlEl.textContent = window.__zoomModalUrl;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    (function bindZoomModalCopy() {
+      var copyBtn = document.getElementById('zoom-modal-copy');
+      if (copyBtn) copyBtn.addEventListener('click', copyZoomModalLink);
+    })();
+
+    window.__launchDashZoom = function (btn) {
+      if (!btn) return false;
+      var zoomUrl = btn.getAttribute('data-zoom-meeting') || '';
+      var courseName = btn.closest('.glass-card') ? btn.closest('.glass-card').querySelector('h4') : null;
+      openZoomModal(zoomUrl, courseName ? courseName.textContent : '');
+      return false;
+    };
+    function formatTime(iso) {
+      if (!iso) return '';
+      var d = new Date(iso), diff = Math.floor((Date.now() - d) / 1000);
+      if (diff < 60) return '방금 전';
+      if (diff < 3600) return Math.floor(diff / 60) + '분 전';
+      if (diff < 86400) return Math.floor(diff / 3600) + '시간 전';
+      return d.toLocaleDateString('ko-KR');
+    }
+    function firstChar(str) { return str ? String(str).trim().charAt(0).toUpperCase() || '?' : '?'; }
+
+    var pendingAvatarUrl = null;
+
+    function applyAvatar(url) {
+      var avatar = document.getElementById('profile-avatar');
+      var charEl = document.getElementById('profile-avatar-char');
+      if (!avatar || !charEl) return;
+      if (url && String(url).trim()) {
+        avatar.style.backgroundImage    = "url('" + String(url).replace(/'/g, "\\'") + "')";
+        avatar.style.backgroundSize     = 'cover';
+        avatar.style.backgroundPosition = 'center';
+        charEl.classList.add('hidden');
+      } else {
+        avatar.style.backgroundImage = '';
+        charEl.classList.remove('hidden');
+      }
+    }
+
+    window.openProfileAvatarPicker = function () {
+      var input = document.getElementById('profile-avatar-input');
+      if (input) input.click();
+    };
+    window.onProfileAvatarSelected = function (e) {
+      var file = e && e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('이미지 파일만 업로드할 수 있습니다.', true); return; }
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        pendingAvatarUrl = ev.target.result ? String(ev.target.result) : null;
+        applyAvatar(pendingAvatarUrl);
+      };
+      reader.onerror = function () { showToast('이미지를 읽지 못했습니다.', true); };
+      reader.readAsDataURL(file);
+    };
+
+    // ── 메뉴 전환 ──
+    document.querySelectorAll('.menu-item').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var tabId = btn.dataset.tab;
+        document.querySelectorAll('.menu-item').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        var panel = document.getElementById('panel-' + tabId);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    // ── 초기화 ──
+    async function init() {
+      var result = await client.auth.getSession();
+      var session = result && result.data && result.data.session;
+      if (!session || !session.user) { location.replace('login.html'); return; }
+
+      var user = session.user;
+      var meta = user.user_metadata || {};
+
+      var profResult = await client.from('profiles').select('*').eq('id', user.id).single();
+      var prof = profResult && profResult.data;
+
+      var name = (prof && prof.display_name && String(prof.display_name).trim())
+        || (meta.display_name && String(meta.display_name).trim())
+        || (meta.full_name && String(meta.full_name).trim())
+        || (user.email || '').split('@')[0] || '회원';
+
+      document.getElementById('nav-user-label').textContent       = name;
+      document.getElementById('profile-header-name').textContent  = name;
+      document.getElementById('profile-header-email').textContent = user.email || '';
+
+      pendingAvatarUrl = (prof && prof.avatar_url) || null;
+      var charEl = document.getElementById('profile-avatar-char');
+      if (charEl) charEl.textContent = firstChar(name);
+      applyAvatar(pendingAvatarUrl);
+
+      // 프로필 폼 채우기
+      document.getElementById('profile-full-name').value = name;
+      var bioEl   = document.getElementById('profile-bio');    if (bioEl)   bioEl.value   = (prof && prof.bio)   || '';
+      var phoneEl = document.getElementById('profile-phone');  if (phoneEl) phoneEl.value = (prof && prof.phone) || '';
+      var jobEl   = document.getElementById('profile-job');    if (jobEl)   jobEl.value   = (prof && prof.job)   || '';
+
+      // 통계
+      var stats = await Promise.all([
+        client.from('enrollments').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('app_slug', APP_SLUG),
+        client.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', user.id).eq('app_slug', APP_SLUG),
+        client.from('comments').select('id', { count: 'exact', head: true }).eq('author_id', user.id),
+      ]);
+      document.getElementById('profile-stat-courses').textContent  = (stats[0] && stats[0].count != null) ? stats[0].count : 0;
+      document.getElementById('profile-stat-posts').textContent    = (stats[1] && stats[1].count != null) ? stats[1].count : 0;
+      document.getElementById('profile-stat-comments').textContent = (stats[2] && stats[2].count != null) ? stats[2].count : 0;
+
+      // 수강 강좌
+      loadEnrollments(user.id);
+      // 게시글
+      loadPosts(user.id);
+    }
+
+    async function loadEnrollments(userId) {
+      var res = await client
+        .from('enrollments')
+        .select('course_id, course_name, enrolled_at')
+        .eq('user_id', userId)
+        .eq('app_slug', APP_SLUG)
+        .order('enrolled_at', { ascending: false });
+
+      var enrollments = res && res.data;
+      var container = document.getElementById('dash-enrollments');
+      if (!enrollments || !enrollments.length) {
+        container.innerHTML = '<div class="text-center py-10">'
+          + '<p class="text-white/30 text-sm">수강 중인 강좌가 없습니다.</p>'
+          + '<a href="index.html#courses" class="text-primary-400 text-xs hover:text-primary-300 transition-colors mt-3 inline-block">강좌 둘러보기 →</a>'
+          + '</div>';
+        return;
+      }
+
+      // 수강 강좌들의 Zoom 링크를 courses 테이블에서 일괄 조회
+      var courseIds = enrollments.map(function(e) { return e.course_id; });
+      var zoomMap = {};
+      var coursesRes = await client
+        .from('courses')
+        .select('id, zoom_url')
+        .in('id', courseIds)
+        .eq('app_slug', APP_SLUG);
+      if (coursesRes.data) {
+        coursesRes.data.forEach(function(c) {
+          if (c.zoom_url) zoomMap[c.id] = c.zoom_url;
+        });
+      }
+
+      container.innerHTML = enrollments.map(function (e) {
+        var zoomUrl = zoomMap[e.course_id] || null;
+        var zoomBtn = zoomUrl
+          ? '<button type="button" data-zoom-meeting="' + escapeAttr(zoomUrl) + '" aria-label="라이브 강의실(Zoom)로 이동"'
+            + ' onclick="if(window.__launchDashZoom){window.__launchDashZoom(this);}return false;"'
+            + ' class="emboss-btn relative z-[30] pointer-events-auto inline-flex items-center gap-1.5 flex-shrink-0 text-xs px-3 py-1.5 rounded-lg cursor-pointer'
+            + ' border-[0.5px] border-primary-400/30 text-primary-300 hover:text-white hover:bg-primary-500/20 transition-all'
+            + ' outline-none focus-visible:ring-2 focus-visible:ring-primary-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent">'
+            + '<svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+            + '<path stroke-linecap="round" stroke-linejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/>'
+            + '</svg>줌강의 들어가기</button>'
+          : '<span class="text-primary-400/70 text-xs flex-shrink-0">수강 중</span>';
+
+        return '<div class="flex items-center gap-4 py-4 border-b border-white/5 last:border-0">'
+          + '<div class="w-8 h-8 rounded-lg bg-primary-500/15 flex items-center justify-center flex-shrink-0">'
+          + '<svg class="w-4 h-4 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">'
+          + '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>'
+          + '</svg></div>'
+          + '<div class="flex-1 min-w-0">'
+          + '<p class="text-white/85 text-sm font-light leading-snug truncate">' + escapeHtml(e.course_name || e.course_id) + '</p>'
+          + '<p class="text-white/25 text-xs mt-0.5">수강 시작 ' + formatTime(e.enrolled_at) + '</p>'
+          + '</div>'
+          + zoomBtn
+          + '</div>';
+      }).join('');
+    }
+
+    async function loadPosts(userId) {
+      var res = await client
+        .from('posts')
+        .select('id, title, content, created_at')
+        .eq('author_id', userId)
+        .eq('app_slug', APP_SLUG)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      var posts = res && res.data;
+      var container = document.getElementById('dash-posts');
+      if (!posts || !posts.length) {
+        container.innerHTML = '<div class="text-center py-10">'
+          + '<p class="text-white/30 text-sm">아직 작성한 게시글이 없습니다.</p>'
+          + '<a href="community.html" class="text-primary-400 text-xs hover:text-primary-300 transition-colors mt-3 inline-block">커뮤니티 바로가기 →</a>'
+          + '</div>';
+        return;
+      }
+      container.innerHTML = posts.map(function (p) {
+        var preview = p.content.length > 120 ? p.content.slice(0, 120) + '…' : p.content;
+        return '<div class="py-4 border-b border-white/5 last:border-0">'
+          + '<h4 class="text-white/85 text-sm font-light leading-snug mb-1">' + escapeHtml(p.title) + '</h4>'
+          + '<p class="text-white/35 text-xs leading-relaxed">' + escapeHtml(preview) + '</p>'
+          + '<span class="text-white/20 text-xs mt-2 block">' + formatTime(p.created_at) + '</span>'
+          + '</div>';
+      }).join('');
+    }
+
+    window.saveProfile = async function () {
+      var result  = await client.auth.getSession();
+      var session = result && result.data && result.data.session;
+      if (!session) return;
+
+      var name  = (document.getElementById('profile-full-name').value || '').trim();
+      var bio   = (document.getElementById('profile-bio').value || '').trim();
+      var phone = (document.getElementById('profile-phone').value || '').trim();
+      var job   = (document.getElementById('profile-job').value || '').trim();
+      var newPw  = document.getElementById('profile-new-password').value || '';
+      var newPw2 = document.getElementById('profile-new-password-confirm').value || '';
+
+      if (!name) { showToast('이름을 입력하세요.', true); return; }
+      if (newPw || newPw2) {
+        if (newPw !== newPw2) { showToast('새 비밀번호가 일치하지 않습니다.', true); return; }
+        if (newPw.length < 6) { showToast('새 비밀번호는 6자 이상이어야 합니다.', true); return; }
+      }
+
+      var saveBtn = document.getElementById('profile-save-btn');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '저장 중…'; }
+
+      var profRes = await client.from('profiles').update({
+        display_name: name || null, bio: bio || null, phone: phone || null,
+        job: job || null, avatar_url: pendingAvatarUrl || null,
+      }).eq('id', session.user.id);
+
+      if (profRes.error) {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '저장하기'; }
+        showToast(profRes.error.message || '저장에 실패했습니다.', true); return;
+      }
+
+      var prevMeta    = (session.user.user_metadata) || {};
+      var authPayload = { data: Object.assign({}, prevMeta, { full_name: name, display_name: name }) };
+      if (newPw) authPayload.password = newPw;
+
+      var authRes = await client.auth.updateUser(authPayload);
+      if (authRes.error) {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '저장하기'; }
+        showToast(authRes.error.message || '저장에 실패했습니다.', true); return;
+      }
+
+      if (newPw) {
+        document.getElementById('profile-new-password').value = '';
+        document.getElementById('profile-new-password-confirm').value = '';
+      }
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '저장하기'; }
+
+      document.getElementById('nav-user-label').textContent       = name;
+      document.getElementById('profile-header-name').textContent  = name;
+      showToast('저장되었습니다.');
+    };
+
+    document.getElementById('btn-signout').addEventListener('click', async function () {
+      await client.auth.signOut();
+      localStorage.removeItem(getAuthStorageKey());
+      showToast('로그아웃되었습니다.');
+      setTimeout(function () { location.replace('login.html'); }, 400);
+    });
+
+    init();
+  })();
+  </script>
+</body>
+</html>

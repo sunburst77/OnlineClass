@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로그인 – 온라인 클래스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe',
+              300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6',
+              600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      letter-spacing: -0.03em;
+      font-weight: 400;
+    }
+    .emboss-btn {
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.22), inset -1px -1px 0px rgba(0,0,0,0.4);
+    }
+    .emboss-btn:hover {
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.30), inset -1px -1px 0px rgba(0,0,0,0.5);
+    }
+    .btn-glow-blue {
+      box-shadow: 0 0 16px rgba(59,130,246,0.55), 0 0 32px rgba(59,130,246,0.25);
+    }
+    .btn-glow-blue:hover {
+      box-shadow: 0 0 22px rgba(59,130,246,0.75), 0 0 44px rgba(59,130,246,0.35);
+    }
+    .glass-top-line {
+      position: absolute; top: 0; left: 8%; right: 8%; height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.78), rgba(147,197,253,0.9), rgba(255,255,255,0.72), rgba(255,255,255,0));
+      opacity: 0.85; z-index: 20;
+    }
+    .glass-top-line::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+      background: linear-gradient(180deg, rgba(191,219,254,0.28), rgba(191,219,254,0));
+      filter: blur(3px);
+    }
+    .login-card {
+      background: rgba(15, 23, 42, 0.95);
+      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.15), inset -1px -1px 0px rgba(0,0,0,0.5), 0 32px 64px rgba(0,0,0,0.6);
+    }
+    .input-dark {
+      background: rgba(255,255,255,0.05);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+      transition: box-shadow 0.2s ease;
+    }
+    .input-dark:focus {
+      background: rgba(255,255,255,0.08);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 0 0 2px rgba(59,130,246,0.4);
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0;
+    }
+  </style>
+</head>
+<body class="bg-black min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
+
+  <!-- 배경 오브 -->
+  <div class="orb w-[420px] h-[420px] bg-primary-600/20 top-[-10%] left-[-5%]"></div>
+  <div class="orb w-[320px] h-[320px] bg-primary-400/10 bottom-[-8%] right-[-5%]"></div>
+
+  <!-- 로그인 카드 -->
+  <div class="relative w-full max-w-md rounded-2xl overflow-hidden login-card z-10">
+    <div class="glass-top-line"></div>
+
+    <div class="p-10 md:p-12">
+
+      <!-- 로고 / 제목 -->
+      <div class="text-center mb-8">
+        <a href="index.html" class="inline-block text-white/70 text-xs hover:text-white/90 transition-colors mb-4">&larr; 메인으로</a>
+        <h1 class="text-2xl font-light text-white">온라인 클래스</h1>
+      </div>
+
+      <!-- 탭 -->
+      <div class="flex gap-2 p-1 rounded-xl bg-white/[0.04] mb-8">
+        <button type="button" id="tab-btn-login" onclick="switchTab('login')" class="flex-1 py-2 text-sm rounded-lg border-[0.5px] border-white/20 bg-white/5 text-white">
+          로그인
+        </button>
+        <button type="button" id="tab-btn-signup" onclick="switchTab('signup')" class="flex-1 py-2 text-sm rounded-lg border-[0.5px] border-transparent text-white/50 hover:text-white/80">
+          회원가입
+        </button>
+      </div>
+
+      <!-- 로그인 패널 -->
+      <div id="panel-login">
+        <div class="text-center mb-6">
+          <p class="text-white/40 text-sm">강좌와 커뮤니티에 참여하려면 로그인이 필요합니다</p>
+        </div>
+
+        <form id="form-login" class="flex flex-col gap-4">
+          <div>
+            <label class="text-white/50 text-xs block mb-2">이메일</label>
+            <input id="login-email" type="email" required placeholder="example@email.com" autocomplete="email"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20">
+          </div>
+          <div>
+            <label class="text-white/50 text-xs block mb-2">비밀번호</label>
+            <input id="login-password" type="password" required placeholder="비밀번호를 입력하세요" autocomplete="current-password"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20">
+          </div>
+          <button type="submit" id="btn-login-submit"
+            class="btn-glow-blue mt-2 w-full bg-primary-500 text-white font-normal py-3 rounded-lg hover:bg-primary-400 transition-all text-sm">
+            로그인
+          </button>
+        </form>
+      </div>
+
+      <!-- 회원가입 패널 -->
+      <div id="panel-signup" class="hidden">
+        <div class="text-center mb-6">
+          <p class="text-white/40 text-sm">이메일로 계정을 만듭니다</p>
+        </div>
+
+        <form id="form-signup" class="flex flex-col gap-4">
+          <div>
+            <label class="text-white/50 text-xs block mb-2">이메일</label>
+            <input id="signup-email" type="email" required placeholder="example@email.com" autocomplete="email"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20">
+          </div>
+          <div>
+            <label class="text-white/50 text-xs block mb-2">비밀번호</label>
+            <input id="signup-password" type="password" required minlength="6" placeholder="6자 이상" autocomplete="new-password"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20">
+          </div>
+          <div>
+            <label class="text-white/50 text-xs block mb-2">성명</label>
+            <input id="signup-full-name" type="text" required placeholder="실명을 입력하세요" autocomplete="name"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20">
+          </div>
+          <div>
+            <label class="text-white/50 text-xs block mb-2">닉네임 (선택)</label>
+            <input id="signup-display-name" type="text" placeholder="프로필에 표시될 이름"
+              class="input-dark w-full text-white text-sm px-4 py-3 rounded-lg outline-none placeholder:text-white/20">
+          </div>
+          <button type="submit" id="btn-signup-submit"
+            class="btn-glow-blue mt-2 w-full bg-primary-500 text-white font-normal py-3 rounded-lg hover:bg-primary-400 transition-all text-sm">
+            가입하기
+          </button>
+        </form>
+      </div>
+
+      <!-- 구분선 -->
+      <div class="flex items-center gap-4 my-6">
+        <div class="flex-1 h-px bg-white/10"></div>
+        <span class="text-white/20 text-xs">또는</span>
+        <div class="flex-1 h-px bg-white/10"></div>
+      </div>
+
+      <button type="button" id="btn-google"
+        class="emboss-btn w-full border-[0.5px] border-white/15 text-white/70 font-normal py-3 rounded-lg hover:bg-white/5 transition-all text-sm">
+        Google로 계속하기
+      </button>
+
+      <p class="text-center text-white/30 text-xs mt-6">
+        계정이 없으시면 <button type="button" onclick="switchTab('signup')" class="text-primary-400 hover:text-primary-300 transition-colors">회원가입</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="app-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] max-w-md px-4 py-3 rounded-lg text-sm text-white shadow-lg opacity-0 transition-opacity bg-slate-800/95"></div>
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script>
+  (function () {
+    const url = window.ONLINE_CLASS_SUPABASE_URL;
+    const key = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+    const sb  = window.supabase;
+    if (!url || !key || !sb) { alert('config.js 또는 Supabase CDN 로드 실패'); return; }
+
+    async function authLockBypass(_n, _t, fn) { return await fn(); }
+
+    function getAuthStorageKeyFromUrl() {
+      var base = String(url).replace(/\/+$/, '');
+      return 'sb-' + new URL(base + '/auth/v1').hostname.split('.')[0] + '-auth-token';
+    }
+    function readSessionFromAuthStorage() {
+      try {
+        var raw = localStorage.getItem(getAuthStorageKeyFromUrl());
+        if (!raw) return null;
+        var s = JSON.parse(raw);
+        if (s && s.access_token && s.refresh_token && s.expires_at && s.user && s.user.id) return s;
+      } catch (_) {}
+      return null;
+    }
+
+    const client = sb.createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, lock: authLockBypass }
+    });
+
+    (function patchGetSession() {
+      var orig = client.auth.getSession.bind(client.auth);
+      client.auth.getSession = async function () {
+        try {
+          return await Promise.race([
+            orig(),
+            new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 1800); })
+          ]);
+        } catch (_) {
+          var stored = readSessionFromAuthStorage();
+          return stored ? { data: { session: stored }, error: null } : { data: { session: null }, error: null };
+        }
+      };
+    })();
+
+    const APP_SLUG = window.APP_SLUG || 'online-class-landing';
+
+    // 이미 로그인 상태면 메인으로
+    (async function checkAuth() {
+      const { data: { session } } = await client.auth.getSession();
+      if (session?.user) { location.replace('index.html'); }
+    })();
+
+    function showToast(msg, isErr) {
+      var el = document.getElementById('app-toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] max-w-md px-4 py-3 rounded-lg text-sm text-white shadow-lg ' + (isErr ? 'bg-red-900/90' : 'bg-slate-800/95');
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.style.opacity = '0'; }, 3200);
+    }
+
+    window.switchTab = function (tab) {
+      var pLogin  = document.getElementById('panel-login');
+      var pSignup = document.getElementById('panel-signup');
+      var tLogin  = document.getElementById('tab-btn-login');
+      var tSignup = document.getElementById('tab-btn-signup');
+      if (tab === 'signup') {
+        pLogin.classList.add('hidden'); pSignup.classList.remove('hidden');
+        tLogin.className  = 'flex-1 py-2 text-sm rounded-lg border-[0.5px] border-transparent text-white/50 hover:text-white/80';
+        tSignup.className = 'flex-1 py-2 text-sm rounded-lg border-[0.5px] border-white/20 bg-white/5 text-white';
+      } else {
+        pSignup.classList.add('hidden'); pLogin.classList.remove('hidden');
+        tSignup.className = 'flex-1 py-2 text-sm rounded-lg border-[0.5px] border-transparent text-white/50 hover:text-white/80';
+        tLogin.className  = 'flex-1 py-2 text-sm rounded-lg border-[0.5px] border-white/20 bg-white/5 text-white';
+      }
+    };
+
+    // URL 파라미터로 탭 선택
+    if (new URLSearchParams(location.search).get('tab') === 'signup') switchTab('signup');
+
+    // --- 로그인 (fetch 직접) ---
+    function jwtExpiresAt(t) { try { var p = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); while(p.length%4) p+='='; return JSON.parse(atob(p)).exp; } catch(_){return null;} }
+
+    async function signInFetch(email, password) {
+      var base = String(url).replace(/\/+$/, '');
+      var res = await fetch(base + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key },
+        body: JSON.stringify({ email, password }),
+      });
+      var json = await res.json();
+      if (!res.ok) return { error: json.error_description || json.msg || json.message || 'HTTP ' + res.status };
+      if (!json.access_token) return { error: '토큰 없음' };
+
+      var expiresAt = json.expires_at ?? (typeof json.expires_in === 'number' ? Math.floor(Date.now()/1000) + json.expires_in : jwtExpiresAt(json.access_token));
+      var user = json.user;
+      if (!user || !user.id) {
+        var uRes = await fetch(base + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + json.access_token } });
+        user = await uRes.json();
+      }
+      var sessionObj = { access_token: json.access_token, refresh_token: json.refresh_token, expires_at: expiresAt, expires_in: json.expires_in, token_type: 'bearer', user: user };
+      localStorage.setItem(getAuthStorageKeyFromUrl(), JSON.stringify(sessionObj));
+      return { session: sessionObj };
+    }
+
+    document.getElementById('form-login').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var email = document.getElementById('login-email').value.trim();
+      var pw    = document.getElementById('login-password').value;
+      if (!email || !pw) { showToast('이메일과 비밀번호를 입력하세요.', true); return; }
+      var btn = document.getElementById('btn-login-submit');
+      btn.disabled = true; btn.textContent = '로그인 중…';
+      var result = await signInFetch(email, pw);
+      if (result.error) { showToast(result.error, true); btn.disabled = false; btn.textContent = '로그인'; return; }
+      showToast('로그인되었습니다.');
+      setTimeout(function () { location.href = 'index.html'; }, 400);
+    });
+
+    // --- 회원가입 ---
+    document.getElementById('form-signup').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var email   = document.getElementById('signup-email').value.trim();
+      var pw      = document.getElementById('signup-password').value;
+      var full    = document.getElementById('signup-full-name').value.trim();
+      var display = document.getElementById('signup-display-name').value.trim();
+      if (!email || !pw || !full) { showToast('필수 항목을 입력하세요.', true); return; }
+      var btn = document.getElementById('btn-signup-submit');
+      btn.disabled = true; btn.textContent = '가입 중…';
+      var { error } = await client.auth.signUp({
+        email, password: pw,
+        options: { data: { full_name: full, display_name: display || full, app_slugs: [APP_SLUG], app_slug: APP_SLUG } }
+      });
+      if (error) { showToast(error.message, true); btn.disabled = false; btn.textContent = '가입하기'; return; }
+      showToast('가입 완료! 로그인해 보세요.');
+      btn.disabled = false; btn.textContent = '가입하기';
+      switchTab('login');
+    });
+
+    // --- Google ---
+    document.getElementById('btn-google').addEventListener('click', async function () {
+      var { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/index.html' } });
+      if (error) showToast(error.message, true);
+    });
+  })();
+  </script>
+</body>
+</html>

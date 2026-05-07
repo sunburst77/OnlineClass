@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강좌 목록 – 온라인 클래스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50:'#eff6ff', 100:'#dbeafe', 200:'#bfdbfe', 300:'#93c5fd',
+              400:'#60a5fa', 500:'#3b82f6', 600:'#2563eb', 700:'#1d4ed8',
+              800:'#1e40af', 900:'#1e3a8a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: "Noto Sans KR", sans-serif; letter-spacing: -0.03em; font-weight: 400; }
+    .card-glow {
+      box-shadow:
+        inset 1px 1px 0px rgba(255,255,255,0.18),
+        inset -1px -1px 0px rgba(0,0,0,0.5),
+        inset 0 0 36px rgba(96,165,250,0.08),
+        0 20px 48px rgba(0,0,0,0.5);
+    }
+    .emboss-badge {
+      box-shadow:
+        inset 1px 1px 0px rgba(255,255,255,0.28),
+        inset -1px -1px 0px rgba(0,0,0,0.35);
+    }
+    .badge-no-border { box-shadow: none; border: none; }
+    .emboss-btn {
+      box-shadow:
+        inset 1px 1px 0px rgba(255,255,255,0.22),
+        inset -1px -1px 0px rgba(0,0,0,0.4);
+    }
+    .emboss-btn:hover {
+      box-shadow:
+        inset 1px 1px 0px rgba(255,255,255,0.30),
+        inset -1px -1px 0px rgba(0,0,0,0.5);
+    }
+    .glass-top-line {
+      position: absolute; top: 0; left: 8%; right: 8%; height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.78), rgba(147,197,253,0.9), rgba(255,255,255,0.72), rgba(255,255,255,0));
+      opacity: 0.85; z-index: 20;
+    }
+    .glass-top-line::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+      background: linear-gradient(180deg, rgba(191,219,254,0.28), rgba(191,219,254,0));
+      filter: blur(3px);
+    }
+    .title-glow {
+      text-shadow:
+        0 0 20px rgba(191,219,254,0.65),
+        0 0 40px rgba(96,165,250,0.55),
+        0 0 72px rgba(37,99,235,0.38);
+    }
+    .nav-glass {
+      background: transparent;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,0.05);
+    }
+    .course-card {
+      appearance: none; -webkit-appearance: none;
+      display: flex; flex-direction: column; align-items: stretch;
+      width: 100%; padding: 0; margin: 0; border: none;
+      font: inherit; color: inherit; cursor: pointer;
+      background: rgba(255,255,255,0.025);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.18),
+        inset -1px -1px 0 rgba(0,0,0,0.55),
+        0 12px 40px rgba(0,0,0,0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .course-card:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        inset 1px 1px 0px rgba(255,255,255,0.18),
+        inset -1px -1px 0px rgba(0,0,0,0.5),
+        0 20px 48px rgba(0,0,0,0.5),
+        0 0 40px rgba(59,130,246,0.1);
+    }
+    .course-thumb-badge {
+      background: rgba(0,0,0,0.5);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.22),
+        inset -1px -1px 0 rgba(0,0,0,0.45),
+        0 2px 12px rgba(0,0,0,0.55);
+    }
+    .course-thumb-meta {
+      background: rgba(0,0,0,0.48);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      padding: 0.2rem 0.55rem 0.2rem 0.35rem;
+      border-radius: 9999px;
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.14),
+        0 2px 12px rgba(0,0,0,0.5);
+    }
+    .course-thumb-meta .live-label { color: rgba(255,255,255,0.95); text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+    .orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+    .pulse-dot { animation: pulse-ring 2s ease-in-out infinite; }
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.5); }
+    }
+    @keyframes float-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-float-up { animation: float-up 0.8s ease-out forwards; }
+    .anim-d1 { animation-delay: 0.1s; opacity: 0; }
+    .anim-d2 { animation-delay: 0.2s; opacity: 0; }
+    .filter-btn-active {
+      background: rgba(59,130,246,0.25);
+      border-color: rgba(147,197,253,0.4);
+      color: rgba(255,255,255,1);
+      box-shadow:
+        inset 1px 1px 0px rgba(255,255,255,0.22),
+        inset -1px -1px 0px rgba(0,0,0,0.4);
+    }
+    .course-card.course-card--my-enrollment {
+      box-shadow:
+        inset 1px 1px 0 rgba(191, 219, 254, 0.42),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.55),
+        inset 0 0 48px rgba(59, 130, 246, 0.11),
+        0 12px 40px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(147, 197, 253, 0.48),
+        0 0 18px rgba(96, 165, 250, 0.42),
+        0 0 40px rgba(59, 130, 246, 0.3),
+        0 0 80px rgba(37, 99, 235, 0.22),
+        0 0 120px rgba(37, 99, 235, 0.12);
+    }
+    .course-card.course-card--my-enrollment:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        inset 1px 1px 0 rgba(224, 242, 254, 0.48),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.48),
+        inset 0 0 56px rgba(59, 130, 246, 0.16),
+        0 22px 56px rgba(0, 0, 0, 0.52),
+        0 0 0 1px rgba(191, 219, 254, 0.58),
+        0 0 24px rgba(147, 197, 253, 0.52),
+        0 0 52px rgba(59, 130, 246, 0.38),
+        0 0 92px rgba(37, 99, 235, 0.26),
+        0 0 130px rgba(37, 99, 235, 0.16);
+    }
+    .course-enrolled-pill {
+      position: absolute;
+      bottom: 0.85rem;
+      left: 0.85rem;
+      z-index: 12;
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.55rem;
+      border-radius: 9999px;
+      color: rgba(224, 242, 254, 0.98);
+      background: rgba(37, 99, 235, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.24),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.38),
+        0 2px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-black min-h-screen text-slate-100 overflow-x-hidden">
+
+  <div aria-hidden="true">
+    <div class="orb" style="width:760px;height:760px;left:50%;bottom:-360px;top:auto;transform:translateX(-50%);background:rgba(37,99,235,0.24);filter:blur(105px);"></div>
+    <div class="orb" style="width:440px;height:440px;right:-8%;top:8vh;background:rgba(96,165,250,0.13);filter:blur(90px);"></div>
+    <div class="orb" style="width:500px;height:500px;left:-10%;top:50vh;background:rgba(59,130,246,0.15);filter:blur(110px);"></div>
+  </div>
+
+  <!-- ========== 상단바 ========== -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-white text-lg font-light tracking-tight">
+        <span class="text-primary-400">●</span> 온라인클래스
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="index.html" class="text-white/70 text-sm hover:text-white transition-colors">홈</a>
+        <a href="courses.html" class="text-white text-sm">강좌</a>
+        <a href="community.html" class="text-white/70 text-sm hover:text-white transition-colors">커뮤니티</a>
+      </div>
+      <div class="flex items-center gap-2 md:gap-3">
+        <div id="nav-user-wrap" class="hidden items-center gap-2 md:gap-3">
+          <span id="nav-user-label" class="text-white/50 text-xs max-w-[7rem] truncate hidden sm:inline"></span>
+          <a href="dashboard.html" class="emboss-btn text-sm text-white px-4 py-2 rounded-lg border-[0.5px] border-white/20 hover:bg-white/10 transition-all">마이페이지</a>
+          <button type="button" onclick="signOut()" class="text-white/40 text-xs hover:text-white/70 transition-colors px-1">로그아웃</button>
+        </div>
+        <div id="nav-guest-wrap" class="flex items-center gap-2 md:gap-3">
+          <a href="login.html?tab=signup" class="text-sm text-white/70 hover:text-white px-3 py-2 transition-colors">회원가입</a>
+          <a href="login.html" class="emboss-btn text-sm text-white px-5 py-2 rounded-lg border-[0.5px] border-white/20 hover:bg-white/10 transition-all">로그인</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-6 md:px-10 pt-32 pb-24">
+
+    <!-- ========== 헤더 ========== -->
+    <div class="text-center mb-14 animate-float-up">
+      <span class="emboss-badge badge-no-border inline-block bg-primary-500/10 text-primary-300 text-xs font-normal tracking-wider uppercase px-3.5 py-1.5 rounded-full">
+        All Courses
+      </span>
+      <h1 class="title-glow mt-6 text-4xl md:text-5xl font-light text-white leading-snug">
+        전체 강좌
+      </h1>
+      <p class="mt-4 text-white/50 text-base max-w-lg mx-auto leading-relaxed">
+        실무 중심 커리큘럼으로 빠르게 성장하세요
+      </p>
+    </div>
+
+    <!-- ========== 트랙 필터 ========== -->
+    <div class="flex flex-wrap gap-2 mb-10 animate-float-up anim-d1" id="track-filter-bar">
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all filter-btn-active" data-track="all">전체</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all" data-track="Frontend">Frontend</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all" data-track="Backend">Backend</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all" data-track="Data">Data</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all" data-track="Design">Design</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all" data-track="AI">AI</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all" data-track="Marketing">Marketing</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-white/20 text-white/70 hover:text-white hover:bg-white/10 transition-all" data-track="Mobile">Mobile</button>
+      <button type="button" class="track-filter-btn emboss-btn text-xs px-4 py-2 rounded-full border border-primary-400/30 text-primary-200/80 hover:text-primary-100 hover:bg-primary-500/10 transition-all" data-track="enrolled">수강 중</button>
+    </div>
+
+    <!-- ========== 강좌 그리드 ========== -->
+    <div id="all-courses-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-float-up anim-d2">
+      <!-- JS로 채워짐 -->
+    </div>
+
+    <!-- 로딩 상태 -->
+    <div id="courses-loading" class="text-center py-20 text-white/30 text-sm">강좌 목록을 불러오는 중...</div>
+
+  </main>
+
+  <!-- ========== 푸터 ========== -->
+  <footer class="relative z-10 py-12 mt-4">
+    <div class="max-w-6xl mx-auto px-6 md:px-10 text-center">
+      <p class="text-white/25 text-xs">© 2026 온라인클래스. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="app-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] max-w-md px-4 py-3 rounded-lg text-sm text-white shadow-lg opacity-0 transition-opacity bg-slate-800/95"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js?v=features-21"></script>
+  <script>
+    const COURSE_META_FALLBACK = [
+      { id:'react-nextjs',          name:'React & Next.js 프로덕션 레벨 웹앱',   track:'Frontend',  duration:'8주 과정',  badge:'HOT',     live:342, instructor:'강민호', instChar:'강', rating:4.9, price:129000, image:'Slice 1.png', desc:'SSR, ISR부터 최적화 전략까지 실무 프로젝트로 배우는 풀스택 과정' },
+      { id:'python-data',           name:'Python 데이터 분석 & 시각화',           track:'Data',      duration:'10주 과정', badge:'NEW',     live:187, instructor:'정유진', instChar:'정', rating:4.8, price:119000, image:'Slice 2.png', desc:'Pandas, Matplotlib부터 실무 대시보드 제작까지 한 번에 정복' },
+      { id:'ux-ui-design',          name:'UX/UI 디자인 시스템 워크숍',            track:'Design',    duration:'6주 과정',  badge:'BEST',    live:256, instructor:'윤서아', instChar:'윤', rating:4.9, price:109000, image:'Slice 3.png', desc:'Figma 기반 디자인 토큰, 컴포넌트 설계부터 핸드오프까지' },
+      { id:'nodejs-api',            name:'Node.js API 설계와 운영 자동화',        track:'Backend',   duration:'7주 과정',  badge:'RISING',  live:213, instructor:'한지훈', instChar:'한', rating:4.7, price:119000, image:'Slice 4.png', desc:'인증, 모니터링, 배포까지 실전 백엔드 운영 노하우를 배우는 과정' },
+      { id:'ai-automation',         name:'생성형 AI 실무 자동화',                 track:'AI',        duration:'5주 과정',  badge:'TREND',   live:168, instructor:'오지은', instChar:'오', rating:4.8, price:99000,  image:'Slice 5.png', desc:'프롬프트 설계부터 업무 자동화 워크플로우 구축까지 빠르게 학습' },
+      { id:'performance-marketing', name:'퍼포먼스 마케팅 데이터 캠프',           track:'Marketing', duration:'4주 과정',  badge:'LIVE',    live:294, instructor:'서주원', instChar:'서', rating:4.8, price:89000,  image:'Slice 6.png', desc:'광고 성과 분석과 예산 최적화 전략을 실습 중심으로 학습' },
+      { id:'spring-boot-api',       name:'Spring Boot & JPA 실전 서버 개발',     track:'Backend',   duration:'8주 과정',  badge:'NEW',     live:178, instructor:'김도현', instChar:'김', rating:4.8, price:129000, image:'Slice 7.png', desc:'Spring Boot 3, JPA, QueryDSL로 실무 수준의 REST API를 구축합니다.' },
+      { id:'flutter-mobile',        name:'Flutter 앱 개발 A to Z',               track:'Mobile',    duration:'9주 과정',  badge:'HOT',     live:312, instructor:'박지수', instChar:'박', rating:4.9, price:149000, image:'Slice 8.png', desc:'Flutter로 iOS/Android 동시 대응 앱을 처음부터 배포까지 완성합니다.' },
+      { id:'sql-analytics',         name:'SQL & 데이터 분석 실무',               track:'Data',      duration:'6주 과정',  badge:'BEST',    live:425, instructor:'이수진', instChar:'이', rating:4.9, price:89000,  image:'Slice 9.png', desc:'SQL 기초부터 데이터 분석, 보고서 자동화까지 비개발자도 OK.' },
+    ];
+
+    function esc(s) {
+      var d = document.createElement('div');
+      d.textContent = String(s || '');
+      return d.innerHTML;
+    }
+
+    function buildCard(c) {
+      var priceText = c.price ? '₩ ' + Number(c.price).toLocaleString('ko-KR') : null;
+      return '<div class="course-card relative rounded-2xl overflow-hidden text-left" data-track="' + esc(c.track) + '">' +
+        '<div class="glass-top-line"></div>' +
+        '<div class="aspect-[16/9] relative overflow-hidden">' +
+          '<img src="' + esc(c.image) + '" alt="강좌 썸네일" class="absolute inset-0 w-full h-full object-cover object-top" />' +
+          '<div class="absolute top-4 left-4 z-10"><span class="emboss-badge course-thumb-badge backdrop-blur-md text-white text-xs px-2.5 py-1 rounded-full">' + esc(c.badge) + '</span></div>' +
+          '<div class="course-thumb-meta absolute top-4 right-4 z-10 flex items-center gap-1.5">' +
+            '<span class="w-2 h-2 shrink-0 rounded-full bg-green-400 pulse-dot shadow-[0_0_6px_rgba(74,222,128,0.85)]"></span>' +
+            '<span class="live-label text-xs">' + esc(c.live) + '명 수강중</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-8">' +
+          '<p class="text-primary-300 text-xs font-normal tracking-wider uppercase mb-2">' + esc(c.track) + ' · ' + esc(c.duration) + '</p>' +
+          '<h3 class="text-white text-lg font-light leading-snug">' + esc(c.name) + '</h3>' +
+          '<p class="text-white/40 text-sm mt-3 leading-relaxed">' + esc(c.desc) + '</p>' +
+          '<div class="flex items-center justify-between mt-6">' +
+            '<div class="flex items-center gap-2">' +
+              '<div class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center"><span class="text-white/60 text-xs">' + esc(c.instChar) + '</span></div>' +
+              '<span class="text-white/50 text-xs">' + esc(c.instructor) + ' 강사</span>' +
+            '</div>' +
+            '<span class="text-white/30 text-xs">⭐ ' + esc(c.rating) + '</span>' +
+          '</div>' +
+          (priceText ? '<p class="mt-3 text-primary-300 text-sm">' + esc(priceText) + '</p>' : '') +
+          '<a href="course-detail.html?course=' + encodeURIComponent(c.id) + '" class="mt-5 w-full inline-flex items-center justify-center text-sm py-2.5 rounded-lg border-[0.5px] border-white/15 text-white/45 hover:text-white/70 hover:bg-white/5 transition-all">상세보기</a>' +
+          '<button type="button" id="enroll-btn-' + esc(c.id) + '" onclick="enrollCourse(\'' + esc(c.id) + '\',\'' + esc(c.name).replace(/'/g,"\\'") + '\')" class="enroll-btn mt-3 w-full text-sm py-2.5 rounded-lg emboss-btn border-[0.5px] border-white/20 text-white/60 hover:text-white hover:bg-white/5 transition-all">수강신청</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    var allCourses = [];
+    var activeTrack = 'all';
+    var enrolledCourseIds = new Set();
+    var enrollmentLoaded = false;
+
+    async function loadMyEnrollments() {
+      enrollmentLoaded = false;
+      enrolledCourseIds.clear();
+      var sb = window.supabase;
+      var url = window.ONLINE_CLASS_SUPABASE_URL;
+      var key = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+      var appSlug = window.APP_SLUG || 'online-class-landing';
+      var client = window.onlineClassClient || (sb && url && key ? sb.createClient(url, key) : null);
+      if (!client) {
+        enrollmentLoaded = true;
+        return;
+      }
+      var sessionRes = await client.auth.getSession();
+      var session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
+      if (!session || !session.user) {
+        enrollmentLoaded = true;
+        return;
+      }
+      var res = await client
+        .from('enrollments')
+        .select('course_id')
+        .eq('user_id', session.user.id)
+        .eq('app_slug', appSlug);
+      if (res.data) {
+        res.data.forEach(function(e) {
+          if (e.course_id) enrolledCourseIds.add(e.course_id);
+        });
+      }
+      enrollmentLoaded = true;
+    }
+
+    function renderCourses(track) {
+      var container = document.getElementById('all-courses-container');
+      var filtered;
+      if (track === 'all') {
+        filtered = allCourses;
+      } else if (track === 'enrolled') {
+        filtered = allCourses.filter(function(c){ return enrolledCourseIds.has(c.id); });
+      } else {
+        filtered = allCourses.filter(function(c){ return c.track === track; });
+      }
+      if (!filtered.length) {
+        var emptyText = track === 'enrolled' ? '수강 중인 강좌가 없습니다.' : '해당 트랙의 강좌가 없습니다.';
+        container.innerHTML = '<div class="col-span-3 text-center py-16 text-white/30 text-sm">' + esc(emptyText) + '</div>';
+      } else {
+        container.innerHTML = filtered.map(buildCard).join('');
+      }
+      if (typeof updateCourseButtons === 'function') updateCourseButtons();
+    }
+
+    function initFilterBar() {
+      document.querySelectorAll('.track-filter-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.track-filter-btn').forEach(function(b){ b.classList.remove('filter-btn-active'); });
+          btn.classList.add('filter-btn-active');
+          activeTrack = btn.getAttribute('data-track');
+          if (activeTrack === 'enrolled') {
+            loadMyEnrollments().then(function(){ renderCourses(activeTrack); });
+            return;
+          }
+          renderCourses(activeTrack);
+        });
+      });
+    }
+
+    async function loadCourses() {
+      var loading = document.getElementById('courses-loading');
+      var container = document.getElementById('all-courses-container');
+      if (!container) return;
+      var sb = window.supabase;
+      var url = window.ONLINE_CLASS_SUPABASE_URL;
+      var key = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+
+      if (sb && url && key) {
+        try {
+          var appSlug = window.APP_SLUG || 'online-class-landing';
+          var client = sb.createClient(url, key, { auth: { persistSession: false } });
+          var res = await client
+            .from('courses')
+            .select('id, name, short_desc, track, duration_label, instructor_name, instructor_avatar_char, thumbnail_url, badge_label, live_count, rating, price_krw, is_open, sort_order')
+            .eq('app_slug', appSlug)
+            .eq('is_open', true)
+            .order('sort_order', { ascending: true });
+
+          if (res.data && res.data.length) {
+            var dbCourses = res.data.map(function(c) {
+              return {
+                id: c.id,
+                name: c.name,
+                track: c.track || 'General',
+                duration: c.duration_label || '상시',
+                badge: c.badge_label || 'OPEN',
+                live: typeof c.live_count === 'number' ? c.live_count : 0,
+                instructor: c.instructor_name || '강사 미정',
+                instChar: c.instructor_avatar_char || (c.instructor_name || '?').charAt(0),
+                rating: c.rating != null ? c.rating : '-',
+                price: c.price_krw,
+                image: c.thumbnail_url || 'Slice 1.png',
+                desc: c.short_desc || ''
+              };
+            });
+            // DB에 있는 강좌 id 목록
+            var dbIds = dbCourses.map(function(c){ return c.id; });
+            // fallback 중 DB에 없는 것만 뒤에 붙여서 항상 9개 이상 보장
+            var extra = COURSE_META_FALLBACK.filter(function(c){ return !dbIds.includes(c.id); });
+            allCourses = dbCourses.concat(extra);
+            await loadMyEnrollments();
+            if (loading) loading.remove();
+            renderCourses(activeTrack);
+            return;
+          }
+        } catch(e) {}
+      }
+
+      // fallback (DB 연결 불가 시)
+      allCourses = COURSE_META_FALLBACK;
+      await loadMyEnrollments();
+      if (loading) loading.remove();
+      renderCourses(activeTrack);
+    }
+
+    initFilterBar();
+    loadCourses();
+  </script>
+</body>
+</html>

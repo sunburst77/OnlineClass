@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>강의 상세 – 온라인 클래스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50:'#eff6ff', 100:'#dbeafe', 200:'#bfdbfe', 300:'#93c5fd',
+              400:'#60a5fa', 500:'#3b82f6', 600:'#2563eb', 700:'#1d4ed8',
+              800:'#1e40af', 900:'#1e3a8a'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: "Noto Sans KR", sans-serif; letter-spacing: -0.03em; font-weight: 400; }
+
+    .card-glow {
+      box-shadow:
+        inset 1px 1px 0px rgba(255, 255, 255, 0.18),
+        inset -1px -1px 0px rgba(0, 0, 0, 0.5),
+        inset 0 0 36px rgba(96, 165, 250, 0.08),
+        0 20px 48px rgba(0, 0, 0, 0.5);
+    }
+    .emboss-badge {
+      box-shadow:
+        inset 1px 1px 0px rgba(255, 255, 255, 0.28),
+        inset -1px -1px 0px rgba(0, 0, 0, 0.35);
+    }
+    .emboss-btn {
+      box-shadow:
+        inset 1px 1px 0px rgba(255, 255, 255, 0.22),
+        inset -1px -1px 0px rgba(0, 0, 0, 0.4);
+    }
+    .emboss-btn:hover {
+      box-shadow:
+        inset 1px 1px 0px rgba(255, 255, 255, 0.30),
+        inset -1px -1px 0px rgba(0, 0, 0, 0.5);
+    }
+    .glass-top-line {
+      position: absolute; top: 0; left: 8%; right: 8%; height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.78), rgba(147,197,253,0.9), rgba(255,255,255,0.72), rgba(255,255,255,0));
+      opacity: 0.85; z-index: 20;
+    }
+    .glass-top-line::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+      background: linear-gradient(180deg, rgba(191,219,254,0.28), rgba(191,219,254,0));
+      filter: blur(3px);
+    }
+    .btn-glow-blue {
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.55), 0 0 32px rgba(59, 130, 246, 0.25);
+    }
+    .btn-glow-blue:hover {
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.75), 0 0 44px rgba(59, 130, 246, 0.35);
+    }
+    .panel-card {
+      background: rgba(255,255,255,0.025);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.16),
+        inset -1px -1px 0 rgba(0,0,0,0.5),
+        0 12px 36px rgba(0,0,0,0.4);
+    }
+    .stat-mini {
+      background: rgba(255,255,255,0.015);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.16),
+        inset -1px -1px 0 rgba(2,6,23,0.45),
+        0 12px 32px rgba(2,6,23,0.35);
+    }
+    .curriculum-item {
+      background: rgba(255,255,255,0.02);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.08),
+        inset -1px -1px 0 rgba(0,0,0,0.3);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .curriculum-item:hover {
+      background: rgba(255,255,255,0.05);
+      box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.12),
+        inset -1px -1px 0 rgba(0,0,0,0.4),
+        0 4px 20px rgba(0,0,0,0.25);
+    }
+    .nav-glass {
+      background: transparent;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(100px);
+      pointer-events: none; z-index: 0;
+    }
+    .stat-number {
+      background: linear-gradient(180deg, #ffffff 0%, #93c5fd 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    @keyframes float-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .question-card {
+      background: rgba(255, 255, 255, 0.025);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.16),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.5),
+        0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .question-card:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.18),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.5),
+        0 12px 36px rgba(0, 0, 0, 0.4);
+    }
+    .avatar-glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.22),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.32),
+        0 8px 18px rgba(2, 6, 23, 0.35);
+    }
+    .animate-float-up { animation: float-up 0.8s ease-out forwards; }
+    .anim-d1 { animation-delay: 0.1s; opacity: 0; }
+    .anim-d2 { animation-delay: 0.2s; opacity: 0; }
+    .anim-d3 { animation-delay: 0.3s; opacity: 0; }
+    .anim-d4 { animation-delay: 0.4s; opacity: 0; }
+  </style>
+</head>
+<body class="bg-black min-h-screen text-slate-100 overflow-x-hidden">
+
+  <div aria-hidden="true">
+    <div class="orb" style="width:760px;height:760px;left:50%;bottom:-360px;top:auto;transform:translateX(-50%);background:rgba(37,99,235,0.24);filter:blur(105px);"></div>
+    <div class="orb" style="width:440px;height:440px;right:-8%;top:8vh;background:rgba(96,165,250,0.13);filter:blur(90px);"></div>
+    <div class="orb" style="width:500px;height:500px;left:-10%;top:80vh;background:rgba(59,130,246,0.15);filter:blur(110px);"></div>
+  </div>
+
+  <!-- ========== 상단바 ========== -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+    <div class="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
+      <a href="index.html" class="text-white text-lg font-light tracking-tight">
+        <span class="text-primary-400">●</span> 온라인클래스
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="index.html#hero" class="text-white/70 text-sm hover:text-white transition-colors">홈</a>
+        <a href="courses.html" class="text-white/70 text-sm hover:text-white transition-colors">강좌</a>
+        <a href="community.html" class="text-white/70 text-sm hover:text-white transition-colors">커뮤니티</a>
+      </div>
+      <div class="flex items-center gap-2 md:gap-3">
+        <div id="nav-user-wrap" class="hidden items-center gap-2 md:gap-3">
+          <span id="nav-user-label" class="text-white/50 text-xs max-w-[7rem] truncate hidden sm:inline"></span>
+          <a href="dashboard.html" class="emboss-btn text-sm text-white px-4 py-2 rounded-lg border-[0.5px] border-white/20 hover:bg-white/10 transition-all">마이페이지</a>
+          <button type="button" onclick="signOut()" class="text-white/40 text-xs hover:text-white/70 transition-colors px-1">로그아웃</button>
+        </div>
+        <div id="nav-guest-wrap" class="flex items-center gap-2 md:gap-3">
+          <a href="login.html?tab=signup" class="text-sm text-white/70 hover:text-white px-3 py-2 transition-colors">회원가입</a>
+          <a href="login.html" class="emboss-btn text-sm text-white px-5 py-2 rounded-lg border-[0.5px] border-white/20 hover:bg-white/10 transition-all">로그인</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-6 md:px-10 pt-24 pb-24">
+
+    <!-- 뒤로가기 -->
+    <a href="courses.html" class="inline-flex items-center gap-1.5 text-white/50 text-sm hover:text-white transition-colors mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      강좌 목록으로
+    </a>
+
+    <!-- ========== 히어로 카드 ========== -->
+    <section class="relative rounded-2xl overflow-hidden card-glow animate-float-up">
+      <div class="glass-top-line"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(37,99,235,0.58)_0%,rgba(15,23,42,0.9)_36%,rgba(3,7,18,0.98)_68%,rgba(8,16,30,1)_100%)]"></div>
+
+      <div class="relative z-10 grid md:grid-cols-[1.15fr_1fr] items-stretch">
+        <div class="px-8 py-10 md:px-12 md:py-10 flex flex-col items-start gap-4 justify-between">
+          <div class="w-full">
+          <div class="flex items-center gap-2">
+            <span id="course-track-badge" class="emboss-badge inline-block bg-primary-500/20 text-primary-300 text-xs font-normal tracking-wider uppercase px-3.5 py-1.5 rounded-full"></span>
+            <span id="course-level-badge" class="emboss-badge inline-block bg-white/10 text-white/70 text-xs font-normal tracking-wider px-3 py-1.5 rounded-full"></span>
+          </div>
+
+          <h1 id="course-title" class="text-2xl md:text-[2.1rem] font-light text-white leading-snug"></h1>
+          <p id="course-desc" class="text-white/60 text-sm md:text-base leading-relaxed max-w-lg"></p>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-2 text-white/40 text-xs">
+            <span class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span id="course-duration"></span>
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span id="course-instructor"></span>
+            </span>
+            <span id="course-rating-wrap" class="flex items-center gap-1.5 hidden">
+              <svg class="w-3.5 h-3.5 text-yellow-400/80" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <span id="course-rating"></span>
+            </span>
+          </div>
+          </div>
+
+          <div id="course-price-tag" class="hidden mt-3">
+            <span class="emboss-badge inline-flex items-center bg-white/10 text-primary-200 text-base font-light px-4 py-2 rounded-lg border border-white/20"></span>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mt-5">
+            <button id="course-enroll-btn" type="button" class="btn-glow-blue inline-flex items-center gap-2 bg-primary-500 text-white font-normal px-6 py-3 rounded-lg hover:bg-primary-400 transition-all text-sm">
+              수강신청
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" id="course-zoom-btn" aria-label="라이브 강의실(Zoom)로 이동"
+              onclick="if(window.__launchCourseZoom){window.__launchCourseZoom(this);}return false;"
+              class="hidden cursor-pointer emboss-btn relative z-[30] pointer-events-auto inline-flex items-center gap-2 bg-primary-600/80 border-[0.5px] border-primary-300/40 text-white font-normal px-6 py-3 rounded-lg hover:bg-primary-500 transition-all text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 focus-visible:outline-offset-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/>
+              </svg>
+              줌강의 들어가기
+            </button>
+            <a id="course-community-link" href="community.html" class="emboss-btn inline-flex items-center gap-2 border-[0.5px] border-white text-white font-normal px-5 py-3 rounded-lg hover:bg-white/10 transition-all text-sm">
+              강의 게시판
+            </a>
+          </div>
+        </div>
+
+        <div class="relative flex items-center justify-center p-3 md:p-4">
+          <img id="course-image" src="Slice 1.png" alt="강의 썸네일" class="w-full h-auto max-h-[420px] object-contain rounded-xl" />
+          <div class="absolute inset-0 bg-gradient-to-l from-black/25 via-black/10 to-transparent pointer-events-none"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 정보 그리드 (4칸) ========== -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 animate-float-up anim-d1">
+      <div class="stat-mini rounded-xl p-5 text-center">
+        <p class="stat-number text-2xl font-light" id="info-duration">–</p>
+        <p class="text-white/40 text-xs mt-1">수강 기간</p>
+      </div>
+      <div class="stat-mini rounded-xl p-5 text-center">
+        <p class="stat-number text-2xl font-light" id="info-start">–</p>
+        <p class="text-white/40 text-xs mt-1">개강일</p>
+      </div>
+      <div class="stat-mini rounded-xl p-5 text-center">
+        <p class="stat-number text-2xl font-light" id="info-end">–</p>
+        <p class="text-white/40 text-xs mt-1">종강일</p>
+      </div>
+      <div class="stat-mini rounded-xl p-5 text-center">
+        <p class="stat-number text-2xl font-light" id="info-students">–</p>
+        <p class="text-white/40 text-xs mt-1">수강생</p>
+      </div>
+    </section>
+
+    <!-- ========== 탭 메뉴 ========== -->
+    <section class="mt-12 md:mt-14 animate-float-up anim-d2">
+      <div class="grid grid-cols-3 md:grid-cols-5 gap-3 w-full">
+        <button type="button" class="detail-tab-btn text-sm px-4 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.10] hover:text-white transition-all" data-tab="overview">강의 정보</button>
+        <button type="button" class="detail-tab-btn text-sm px-4 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.10] hover:text-white transition-all" data-tab="curriculum">커리큘럼</button>
+        <button type="button" class="detail-tab-btn text-sm px-4 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.10] hover:text-white transition-all" data-tab="instructor">강사 소개</button>
+        <button type="button" class="detail-tab-btn text-sm px-4 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.10] hover:text-white transition-all" data-tab="reviews">수강평</button>
+        <button type="button" class="detail-tab-btn text-sm px-4 py-3 rounded-xl border border-white/15 bg-white/[0.04] text-white/75 hover:bg-white/[0.10] hover:text-white transition-all" data-tab="community">커뮤니티</button>
+      </div>
+    </section>
+
+    <!-- ========== 탭 패널: 강의 정보 ========== -->
+    <section id="tab-panel-overview" class="detail-tab-panel mt-4 animate-float-up anim-d2">
+      <div id="section-long-desc" class="panel-card relative rounded-2xl p-8 md:p-10 hidden">
+        <div class="glass-top-line"></div>
+        <h2 class="text-lg font-light text-white/90 mb-4">강의 소개</h2>
+        <p id="course-long-desc" class="text-white/50 text-sm leading-relaxed whitespace-pre-line"></p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4 mt-4">
+        <section id="section-objectives" class="panel-card relative rounded-2xl p-8 md:p-10 hidden">
+          <div class="glass-top-line"></div>
+          <h2 class="text-lg font-light text-white/90 mb-5 flex items-center gap-2">
+            <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            학습 목표
+          </h2>
+          <ul id="objectives-list" class="space-y-3"></ul>
+        </section>
+
+        <section id="section-prerequisites" class="panel-card relative rounded-2xl p-8 md:p-10 hidden">
+          <div class="glass-top-line"></div>
+          <h2 class="text-lg font-light text-white/90 mb-5 flex items-center gap-2">
+            <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            사전 요구사항
+          </h2>
+          <ul id="prerequisites-list" class="space-y-3"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== 탭 패널: 커리큘럼 ========== -->
+    <section id="tab-panel-curriculum" class="detail-tab-panel panel-card relative rounded-2xl p-8 md:p-10 mt-4 animate-float-up anim-d3 hidden">
+      <div class="glass-top-line"></div>
+      <h2 class="text-lg font-light text-white/90 mb-6 flex items-center gap-2">
+        <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        커리큘럼
+      </h2>
+      <div id="curriculum-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ========== 탭 패널: 강사 소개 ========== -->
+    <section id="tab-panel-instructor" class="detail-tab-panel panel-card relative rounded-2xl p-8 md:p-10 mt-4 animate-float-up anim-d3 hidden">
+      <div class="glass-top-line"></div>
+      <h2 class="text-lg font-light text-white/90 mb-6 flex items-center gap-2">
+        <svg class="w-5 h-5 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        강사 소개
+      </h2>
+      <div class="flex items-start gap-5">
+        <div id="instructor-avatar" class="w-16 h-16 rounded-full flex items-center justify-center text-2xl shrink-0" style="background:rgba(255,255,255,0.08); box-shadow: inset 1px 1px 0 rgba(255,255,255,0.22), inset -1px -1px 0 rgba(0,0,0,0.32), 0 8px 18px rgba(2,6,23,0.35);"></div>
+        <div>
+          <p id="instructor-name" class="text-white/90 text-base font-light"></p>
+          <p id="instructor-bio" class="text-white/45 text-sm leading-relaxed mt-2"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 탭 패널: 수강평 ========== -->
+    <section id="tab-panel-reviews" class="detail-tab-panel panel-card relative rounded-2xl p-8 md:p-10 mt-4 animate-float-up anim-d3 hidden">
+      <div class="glass-top-line"></div>
+
+      <!-- 평점 요약 -->
+      <div class="flex items-center gap-6 mb-8">
+        <div class="text-center shrink-0">
+          <p id="review-avg-score" class="stat-number text-5xl font-light text-white">–</p>
+          <div id="review-avg-stars" class="flex justify-center gap-0.5 mt-2 text-yellow-400 text-lg">
+            <span>☆</span><span>☆</span><span>☆</span><span>☆</span><span>☆</span>
+          </div>
+          <p id="review-count-label" class="text-white/35 text-xs mt-1">수강평 0개</p>
+        </div>
+        <div id="review-bar-chart" class="flex-1 space-y-1.5">
+          <!-- JS로 렌더 -->
+        </div>
+      </div>
+
+      <!-- 수강평 목록 -->
+      <div id="reviews-list" class="space-y-4">
+        <p class="text-white/30 text-sm text-center py-10">수강평이 아직 없습니다.</p>
+      </div>
+
+      <!-- 수강평 작성 폼 (수강 중인 사람만 표시) -->
+      <div id="review-form-wrap" class="hidden mt-8 pt-8 border-t border-white/[0.07]">
+        <h3 class="text-white/70 text-sm mb-4">수강평 작성</h3>
+        <div class="flex gap-2 mb-3" id="review-star-input" role="group" aria-label="별점 선택">
+          <button type="button" data-star="1" class="review-star-btn text-2xl text-white/20 hover:text-yellow-400 transition-colors cursor-pointer">★</button>
+          <button type="button" data-star="2" class="review-star-btn text-2xl text-white/20 hover:text-yellow-400 transition-colors cursor-pointer">★</button>
+          <button type="button" data-star="3" class="review-star-btn text-2xl text-white/20 hover:text-yellow-400 transition-colors cursor-pointer">★</button>
+          <button type="button" data-star="4" class="review-star-btn text-2xl text-white/20 hover:text-yellow-400 transition-colors cursor-pointer">★</button>
+          <button type="button" data-star="5" class="review-star-btn text-2xl text-white/20 hover:text-yellow-400 transition-colors cursor-pointer">★</button>
+        </div>
+        <textarea id="review-comment-input" rows="3" placeholder="이 강의에 대한 솔직한 후기를 남겨주세요. (10자 이상)"
+          class="w-full bg-white/[0.05] border border-white/[0.10] rounded-xl px-4 py-3 text-sm text-white/80 placeholder-white/25 resize-none outline-none focus:border-primary-400/50 transition-colors"></textarea>
+        <div class="flex justify-end mt-3">
+          <button type="button" id="review-submit-btn"
+            class="emboss-btn text-sm text-white/70 hover:text-white border border-white/15 hover:bg-white/10 px-5 py-2.5 rounded-lg transition-all">
+            작성 완료
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 탭 패널: 커뮤니티 ========== -->
+    <section id="tab-panel-community" class="detail-tab-panel panel-card relative rounded-2xl p-8 md:p-10 mt-4 animate-float-up anim-d3 hidden">
+      <div class="glass-top-line"></div>
+      <h2 class="text-lg font-light text-white/90 mb-2">커뮤니티</h2>
+      <p class="text-white/50 text-sm leading-relaxed mb-6">이 강의 게시판 글입니다. 더 보기·글쓰기는 커뮤니티에서 이어서 할 수 있어요.</p>
+      <div id="detail-community-posts" class="space-y-3"></div>
+      <div class="mt-6">
+        <a id="course-community-tab-link" href="community.html" class="emboss-btn inline-flex items-center gap-2 border-[0.5px] border-white/20 text-white px-5 py-3 rounded-lg hover:bg-white/10 transition-all text-sm">
+          커뮤니티로 이동
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ========== 하단 CTA ========== -->
+    <section class="relative rounded-2xl overflow-hidden mt-8 animate-float-up anim-d4">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(37,99,235,0.40)_0%,rgba(15,23,42,0.85)_40%,rgba(3,7,18,0.98)_70%)]"></div>
+      <div class="relative z-10 text-center py-14 px-8">
+        <h2 class="text-xl md:text-2xl font-light text-white">지금 바로 학습을 시작하세요</h2>
+        <p class="text-white/50 text-sm mt-3 max-w-md mx-auto">실무 중심의 커리큘럼과 현업 전문가의 강의로 빠르게 성장할 수 있습니다.</p>
+        <div class="flex justify-center gap-3 mt-7">
+          <button id="cta-enroll-btn" type="button" class="btn-glow-blue inline-flex items-center gap-2 bg-primary-500 text-white font-normal px-7 py-3 rounded-lg hover:bg-primary-400 transition-all text-sm">
+            수강신청
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" id="cta-zoom-btn" aria-label="라이브 강의실(Zoom)로 이동"
+            onclick="if(window.__launchCourseZoom){window.__launchCourseZoom(this);}return false;"
+            class="hidden cursor-pointer btn-glow-blue relative z-[30] pointer-events-auto inline-flex items-center gap-2 bg-primary-600/80 border-[0.5px] border-primary-300/40 text-white font-normal px-7 py-3 rounded-lg hover:bg-primary-500 transition-all text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-400 focus-visible:outline-offset-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/>
+            </svg>
+            줌강의 들어가기
+          </button>
+          <a href="courses.html" class="emboss-btn inline-flex items-center gap-2 border-[0.5px] border-white text-white font-normal px-6 py-3 rounded-lg hover:bg-white/10 transition-all text-sm">
+            다른 강좌 보기
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== 푸터 ========== -->
+  <footer class="relative z-10 py-12 mt-4">
+    <div class="max-w-6xl mx-auto px-6 md:px-10 text-center">
+      <p class="text-white/25 text-xs">© 2026 온라인클래스. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="app-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] max-w-md px-4 py-3 rounded-lg text-sm text-white shadow-lg opacity-0 transition-opacity bg-slate-800/95"></div>
+
+  <!-- ========== 줌 강의실 모달 ========== -->
+  <div id="zoom-modal" class="fixed inset-0 z-[100] hidden items-center justify-center" onclick="if(event.target===this){this.classList.add('hidden');this.classList.remove('flex');}" style="background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">
+    <div class="relative w-full max-w-md mx-4 rounded-2xl overflow-hidden" style="background:rgba(15,23,42,0.95);box-shadow:inset 1px 1px 0px rgba(255,255,255,0.15),inset -1px -1px 0px rgba(0,0,0,0.5),0 32px 64px rgba(0,0,0,0.6);">
+      <div class="glass-top-line"></div>
+      <div class="p-8 text-center">
+        <div class="w-14 h-14 mx-auto mb-5 rounded-full flex items-center justify-center" style="background:rgba(59,130,246,0.15);">
+          <svg class="w-7 h-7 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/>
+          </svg>
+        </div>
+        <h3 class="text-white text-lg font-light mb-2">라이브 강의실 입장</h3>
+        <p id="zoom-modal-course-name" class="text-white/50 text-sm mb-6"></p>
+
+        <button type="button" id="zoom-modal-enter"
+          onclick="if(window.__zoomModalUrl){window.location.href=window.__zoomModalUrl;}"
+          class="w-full text-center text-sm text-white font-normal py-3.5 rounded-lg transition-all mb-3 cursor-pointer"
+          style="background:rgba(37,99,235,0.85);box-shadow:0 0 16px rgba(59,130,246,0.55),0 0 32px rgba(59,130,246,0.25);">
+          Zoom 강의실 입장하기
+        </button>
+
+        <button type="button" id="zoom-modal-copy"
+          class="w-full text-sm text-white/60 py-2.5 rounded-lg hover:text-white hover:bg-white/5 transition-all cursor-pointer">
+          링크 복사하기
+        </button>
+
+        <p id="zoom-modal-url-display" class="mt-4 text-white/25 text-xs break-all select-all"></p>
+
+        <button type="button" onclick="document.getElementById('zoom-modal').classList.add('hidden');document.getElementById('zoom-modal').classList.remove('flex');"
+          class="mt-4 text-white/30 text-xs hover:text-white/60 transition-colors cursor-pointer">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js?v=features-18"></script>
+  <script>
+    const COURSE_DETAIL_FALLBACK = {
+      'react-nextjs':            { name:'React & Next.js 프로덕션 레벨 웹앱', track:'Frontend', duration:'8주 과정', level:'중급', instructor:'강민호', avatarChar:'강', image:'Slice 1.png', desc:'SSR/ISR부터 성능 최적화와 배포까지 실무 중심으로 학습합니다.', startAt:'2026-05-20T19:30:00+09:00', endAt:'2026-07-08T21:30:00+09:00', rating:4.9, liveCount:847, price:299000 },
+      'python-data':             { name:'Python 데이터 분석 & 시각화', track:'Data', duration:'10주 과정', level:'입문', instructor:'정유진', avatarChar:'정', image:'Slice 2.png', desc:'Pandas, 시각화, 리포팅 자동화까지 데이터 실무 전 과정을 다룹니다.', startAt:'2026-05-22T20:00:00+09:00', endAt:'2026-07-24T22:00:00+09:00', rating:4.8, liveCount:623, price:349000 },
+      'ux-ui-design':            { name:'UX/UI 디자인 시스템 워크숍', track:'Design', duration:'6주 과정', level:'중급', instructor:'윤서아', avatarChar:'윤', image:'Slice 3.png', desc:'Figma 기반 디자인 시스템 설계와 협업 핸드오프를 실습합니다.', startAt:'2026-05-25T19:00:00+09:00', endAt:'2026-06-29T21:00:00+09:00', rating:4.9, liveCount:412, price:249000 },
+      'nodejs-api':              { name:'Node.js API 설계와 운영 자동화', track:'Backend', duration:'7주 과정', level:'중급', instructor:'한지훈', avatarChar:'한', image:'Slice 4.png', desc:'인증, 모니터링, 운영 자동화를 포함한 백엔드 실무를 익힙니다.', startAt:'2026-05-27T20:00:00+09:00', endAt:'2026-07-15T22:00:00+09:00', rating:4.7, liveCount:538, price:299000 },
+      'ai-automation':           { name:'생성형 AI 실무 자동화', track:'AI', duration:'5주 과정', level:'입문', instructor:'오지은', avatarChar:'오', image:'Slice 5.png', desc:'생성형 AI를 업무 플로우에 연결해 자동화를 구축하는 방법을 배웁니다.', startAt:'2026-05-30T20:00:00+09:00', endAt:'2026-07-04T22:00:00+09:00', rating:4.8, liveCount:1024, price:199000 },
+      'performance-marketing':   { name:'퍼포먼스 마케팅 데이터 캠프', track:'Marketing', duration:'4주 과정', level:'입문', instructor:'서주원', avatarChar:'서', image:'Slice 6.png', desc:'광고 데이터 분석과 예산 최적화 전략을 실전 케이스로 다룹니다.', startAt:'2026-06-01T19:30:00+09:00', endAt:'2026-06-22T21:30:00+09:00', rating:4.7, liveCount:385, price:179000 }
+    };
+
+    function fmtDate(iso) {
+      if (!iso) return '–';
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '–';
+      return d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+    }
+    function fmtDateTime(iso) {
+      if (!iso) return '–';
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '–';
+      return d.toLocaleDateString('ko-KR', { year:'numeric', month:'2-digit', day:'2-digit' })
+        + ' ' + d.toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit', hour12:false });
+    }
+    function fmtPrice(n) {
+      if (!n) return null;
+      return '₩' + Number(n).toLocaleString('ko-KR');
+    }
+
+    function renderList(containerId, items) {
+      var c = document.getElementById(containerId);
+      if (!c || !items || !items.length) return;
+      c.innerHTML = '';
+      items.forEach(function(txt) {
+        var li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5 text-sm text-white/55 leading-relaxed';
+        li.innerHTML = '<span class="mt-1 w-1.5 h-1.5 rounded-full bg-primary-400/60 shrink-0"></span>' + txt;
+        c.appendChild(li);
+      });
+    }
+
+    function renderCurriculum(items) {
+      var c = document.getElementById('curriculum-list');
+      if (!c || !items || !items.length) return;
+      c.innerHTML = '';
+      items.forEach(function(item) {
+        var div = document.createElement('div');
+        div.className = 'curriculum-item rounded-xl px-6 py-4 flex items-start gap-4';
+        div.innerHTML =
+          '<span class="stat-number text-lg font-light shrink-0 w-10 text-center">' + String(item.week_number).padStart(2, '0') + '</span>' +
+          '<div class="flex-1 min-w-0">' +
+            '<p class="text-white/80 text-sm font-light">' + item.title + '</p>' +
+            (item.description ? '<p class="text-white/35 text-xs mt-1">' + item.description + '</p>' : '') +
+          '</div>';
+        c.appendChild(div);
+      });
+    }
+
+    // ── 줌 강의실 모달 ──
+    window.__zoomModalUrl = '';
+
+    function detailToast(msg, isErr) {
+      var el = document.getElementById('app-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className =
+        'fixed bottom-6 left-1/2 -translate-x-1/2 z-[210] max-w-md px-4 py-3 rounded-lg text-sm text-white shadow-lg transition-opacity ' +
+        (isErr ? 'bg-red-900/90' : 'bg-slate-800/95');
+      el.style.opacity = '1';
+      clearTimeout(el._detailToastT);
+      el._detailToastT = setTimeout(function () {
+        el.style.opacity = '0';
+      }, 2800);
+    }
+
+    function copyZoomLinkFallback(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function copyZoomModalLink() {
+      var text = String(window.__zoomModalUrl || '').trim();
+      var btn = document.getElementById('zoom-modal-copy');
+      if (!text) {
+        detailToast('복사할 링크가 없습니다. 강좌 줌 주소(DB)를 확인해 주세요.', true);
+        return;
+      }
+
+      function markDone() {
+        detailToast('링크를 클립보드에 복사했습니다.', false);
+        if (btn) {
+          btn.textContent = '복사 완료!';
+          clearTimeout(btn._copyLabelT);
+          btn._copyLabelT = setTimeout(function () {
+            btn.textContent = '링크 복사하기';
+          }, 2200);
+        }
+      }
+
+      function usePrompt() {
+        try {
+          window.prompt('링크를 복사하려면 선택 후 Ctrl+C 로 복사하세요.', text);
+        } catch (_) {}
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(markDone).catch(function () {
+          if (copyZoomLinkFallback(text)) markDone();
+          else {
+            detailToast('브라우저에서 복사를 막았습니다. 대화 창에서 복사해 주세요.', true);
+            usePrompt();
+          }
+        });
+        return;
+      }
+
+      if (copyZoomLinkFallback(text)) markDone();
+      else {
+        detailToast('자동 복사에 실패했습니다. 주소 줄에서 직접 복사하거나 창 안내를 따라 주세요.', true);
+        usePrompt();
+      }
+    }
+
+    function openZoomModal(zoomUrl, courseName) {
+      window.__zoomModalUrl = String(zoomUrl || '').trim();
+      var modal = document.getElementById('zoom-modal');
+      var nameEl = document.getElementById('zoom-modal-course-name');
+      var urlEl = document.getElementById('zoom-modal-url-display');
+      if (!modal) return;
+
+      if (nameEl) nameEl.textContent = courseName || '';
+      if (urlEl) urlEl.textContent = window.__zoomModalUrl;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    (function bindZoomModalCopy() {
+      var copyBtn = document.getElementById('zoom-modal-copy');
+      if (copyBtn) copyBtn.addEventListener('click', copyZoomModalLink);
+    })();
+
+    window.__launchCourseZoom = function (btn) {
+      if (!btn) return false;
+      var zoomUrl = btn.getAttribute('data-zoom-url') || '';
+      var courseName = document.getElementById('course-title') ? document.getElementById('course-title').textContent : '';
+      openZoomModal(zoomUrl, courseName);
+      return false;
+    };
+
+    // ── 수강평 ──────────────────────────────────────────────────────────────
+
+    var __reviewCourseId = '';
+    var __reviewAppSlug  = '';
+    var __reviewMyRating = 0;
+
+    function renderStarRow(rating, size) {
+      var s = '';
+      for (var i = 1; i <= 5; i++) {
+        s += '<span style="color:' + (i <= rating ? '#facc15' : 'rgba(255,255,255,0.15)') + ';font-size:' + (size || '14px') + '">★</span>';
+      }
+      return s;
+    }
+
+    function renderReviewBarChart(counts, total) {
+      var wrap = document.getElementById('review-bar-chart');
+      if (!wrap) return;
+      var html = '';
+      for (var r = 5; r >= 1; r--) {
+        var cnt = counts[r] || 0;
+        var pct = total > 0 ? Math.round(cnt / total * 100) : 0;
+        html +=
+          '<div class="flex items-center gap-2">' +
+            '<span class="text-white/30 text-xs w-3 shrink-0">' + r + '</span>' +
+            '<div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.07);">' +
+              '<div class="h-full rounded-full" style="width:' + pct + '%;background:rgba(250,204,21,0.65);transition:width .5s;"></div>' +
+            '</div>' +
+            '<span class="text-white/25 text-xs w-6 text-right shrink-0">' + cnt + '</span>' +
+          '</div>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    function renderReviews(reviews) {
+      var list = document.getElementById('reviews-list');
+      if (!list) return;
+
+      // 평점 요약
+      var avgEl    = document.getElementById('review-avg-score');
+      var starsEl  = document.getElementById('review-avg-stars');
+      var countEl  = document.getElementById('review-count-label');
+      var total    = reviews.length;
+      var counts   = {1:0,2:0,3:0,4:0,5:0};
+      var sum      = 0;
+      reviews.forEach(function(r) { sum += r.rating; counts[r.rating] = (counts[r.rating] || 0) + 1; });
+      var avg = total > 0 ? Math.round(sum / total * 10) / 10 : 0;
+
+      if (avgEl)   avgEl.textContent = total > 0 ? avg.toFixed(1) : '–';
+      if (starsEl) starsEl.innerHTML = renderStarRow(Math.round(avg), '18px');
+      if (countEl) countEl.textContent = '수강평 ' + total + '개';
+      renderReviewBarChart(counts, total);
+
+      if (!total) {
+        list.innerHTML = '<p class="text-white/30 text-sm text-center py-10">수강평이 아직 없습니다.</p>';
+        return;
+      }
+
+      list.innerHTML = reviews.map(function(r) {
+        var name     = r.profiles ? (r.profiles.display_name || '수강생') : '수강생';
+        var dateStr  = r.created_at ? new Date(r.created_at).toLocaleDateString('ko-KR', {year:'numeric', month:'2-digit', day:'2-digit'}) : '';
+        var initial  = name.charAt(0);
+        return (
+          '<div class="flex gap-4 py-5 border-b border-white/[0.06] last:border-0">' +
+            '<div class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-sm font-light" ' +
+                'style="background:rgba(255,255,255,0.07);box-shadow:inset 1px 1px 0 rgba(255,255,255,0.15),inset -1px -1px 0 rgba(0,0,0,0.25);">' +
+              initial +
+            '</div>' +
+            '<div class="flex-1 min-w-0">' +
+              '<div class="flex items-center gap-2 mb-1.5">' +
+                '<span class="text-white/70 text-sm">' + name + '</span>' +
+                '<span class="text-white/25 text-xs">' + dateStr + '</span>' +
+              '</div>' +
+              '<div class="mb-2">' + renderStarRow(r.rating, '13px') + '</div>' +
+              '<p class="text-white/50 text-sm leading-relaxed">' + escAttr(r.comment) + '</p>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function escAttr(s) {
+      var d = document.createElement('div');
+      d.textContent = String(s == null ? '' : s);
+      return d.innerHTML;
+    }
+
+    async function loadReviews(courseId) {
+      var url = window.ONLINE_CLASS_SUPABASE_URL;
+      var key = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+      var base = url ? url.replace(/\/+$/, '') : '';
+      var appSlug = window.APP_SLUG || 'online-class-landing';
+      if (!base || !key) return;
+      try {
+        var revUrl =
+          base + '/rest/v1/course_reviews' +
+          '?course_id=eq.' + encodeURIComponent(courseId) +
+          '&app_slug=eq.' + encodeURIComponent(appSlug) +
+          '&select=id,rating,comment,created_at,user_id' +
+          '&order=created_at.desc';
+
+        var res = await fetch(revUrl, {
+          headers: { apikey: key, Accept: 'application/json' },
+        });
+
+        var data = res.ok ? await res.json() : [];
+        data = Array.isArray(data) ? data : [];
+
+        /* user_id → profiles FK가 auth.users 만 가리킬 경우
+           PostgREST 임베드(profiles)가 400이 나므로, 프로필은 별도 조회 */
+        var ids = [];
+        data.forEach(function (r) {
+          if (r.user_id && ids.indexOf(r.user_id) < 0) ids.push(r.user_id);
+        });
+        var nameById = {};
+        if (ids.length) {
+          var inParam = 'in.(' + ids.join(',') + ')';
+          var profUrl =
+            base + '/rest/v1/profiles?id=' + encodeURIComponent(inParam) + '&select=id,display_name';
+          var pres = await fetch(profUrl, {
+            headers: { apikey: key, Accept: 'application/json' },
+          });
+          if (pres.ok) {
+            var profs = await pres.json();
+            if (Array.isArray(profs)) {
+              profs.forEach(function (p) {
+                nameById[p.id] = p.display_name || '';
+              });
+            }
+          }
+        }
+        data.forEach(function (r) {
+          var nm = nameById[r.user_id];
+          r.profiles = nm ? { display_name: nm } : null;
+        });
+
+        renderReviews(data);
+      } catch (_) {
+        renderReviews([]);
+      }
+    }
+
+    // 별점 인터랙션
+    function initReviewStarInput() {
+      var btns = document.querySelectorAll('.review-star-btn');
+      btns.forEach(function(btn) {
+        btn.addEventListener('mouseover', function() {
+          var n = parseInt(btn.getAttribute('data-star'));
+          btns.forEach(function(b) {
+            var s = parseInt(b.getAttribute('data-star'));
+            b.style.color = s <= n ? '#facc15' : 'rgba(255,255,255,0.2)';
+          });
+        });
+        btn.addEventListener('mouseleave', function() {
+          btns.forEach(function(b) {
+            var s = parseInt(b.getAttribute('data-star'));
+            b.style.color = s <= __reviewMyRating ? '#facc15' : 'rgba(255,255,255,0.2)';
+          });
+        });
+        btn.addEventListener('click', function() {
+          __reviewMyRating = parseInt(btn.getAttribute('data-star'));
+          btns.forEach(function(b) {
+            var s = parseInt(b.getAttribute('data-star'));
+            b.style.color = s <= __reviewMyRating ? '#facc15' : 'rgba(255,255,255,0.2)';
+          });
+        });
+      });
+    }
+
+    async function submitReview() {
+      var url  = window.ONLINE_CLASS_SUPABASE_URL;
+      var key  = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+      var comment = (document.getElementById('review-comment-input') || {}).value || '';
+      if (!__reviewMyRating) { detailToast('별점을 선택해 주세요.', true); return; }
+      if (comment.trim().length < 10) { detailToast('후기를 10자 이상 입력해 주세요.', true); return; }
+
+      var storageKey = 'sb-' + new URL(url.replace(/\/+$/, '') + '/auth/v1').hostname.split('.')[0] + '-auth-token';
+      var session    = null;
+      try { session = JSON.parse(localStorage.getItem(storageKey)); } catch (_) {}
+      if (!session || !session.access_token) { detailToast('로그인 후 수강평을 작성할 수 있습니다.', true); return; }
+
+      var submitBtn = document.getElementById('review-submit-btn');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        var res = await fetch(url.replace(/\/+$/, '') + '/rest/v1/course_reviews', {
+          method: 'POST',
+          headers: {
+            apikey: key,
+            Authorization: 'Bearer ' + session.access_token,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify({
+            course_id: __reviewCourseId,
+            app_slug:  __reviewAppSlug,
+            user_id:   session.user.id,
+            rating:    __reviewMyRating,
+            comment:   comment.trim()
+          })
+        });
+        if (res.status === 409) { detailToast('이미 수강평을 작성하셨습니다.', true); return; }
+        if (!res.ok) { detailToast('저장에 실패했습니다. 다시 시도해 주세요.', true); return; }
+        detailToast('수강평이 등록되었습니다!');
+        document.getElementById('review-form-wrap').classList.add('hidden');
+        loadReviews(__reviewCourseId);
+      } catch (_) {
+        detailToast('오류가 발생했습니다.', true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    function initReviewSection(courseId, appSlug, isEnrolled) {
+      __reviewCourseId = courseId;
+      __reviewAppSlug  = appSlug;
+      loadReviews(courseId);
+      initReviewStarInput();
+      if (isEnrolled) {
+        var wrap = document.getElementById('review-form-wrap');
+        if (wrap) wrap.classList.remove('hidden');
+        var submitBtn = document.getElementById('review-submit-btn');
+        if (submitBtn) submitBtn.addEventListener('click', submitReview);
+      }
+    }
+
+    // ────────────────────────────────────────────────────────────────────────
+
+    function switchDetailTab(tabName) {
+      var panels = document.querySelectorAll('.detail-tab-panel');
+      var buttons = document.querySelectorAll('.detail-tab-btn');
+      panels.forEach(function(panel) { panel.classList.add('hidden'); });
+
+      /* 비활성: 활성 탭 때 붙인 클래스까지 전부 걷어내야 이전 탭이 파란색으로 남지 않음 */
+      buttons.forEach(function(btn) {
+        btn.classList.remove(
+          'bg-primary-500/25',
+          'bg-white/15',
+          'text-white',
+          'border-primary-300/40'
+        );
+        btn.classList.add('text-white/75', 'border-white/15');
+      });
+
+      var activePanel = document.getElementById('tab-panel-' + tabName);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      var activeBtn = document.querySelector('.detail-tab-btn[data-tab="' + tabName + '"]');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-primary-500/25', 'text-white', 'border-primary-300/40');
+        activeBtn.classList.remove('text-white/75', 'border-white/15');
+      }
+    }
+
+    function initDetailTabs() {
+      var buttons = document.querySelectorAll('.detail-tab-btn');
+      buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          switchDetailTab(btn.getAttribute('data-tab'));
+        });
+      });
+      switchDetailTab('overview');
+    }
+
+    function applyCourseDetail(id, c, curriculum) {
+      document.title = c.name + ' – 온라인 클래스';
+
+      document.getElementById('course-track-badge').textContent = c.track || 'General';
+      var levelBadge = document.getElementById('course-level-badge');
+      if (c.level) { levelBadge.textContent = c.level; levelBadge.classList.remove('hidden'); }
+      else { levelBadge.classList.add('hidden'); }
+
+      document.getElementById('course-title').textContent = c.name;
+      document.getElementById('course-desc').textContent = c.desc || '';
+      document.getElementById('course-duration').textContent = c.duration || '상시';
+      document.getElementById('course-instructor').textContent = (c.instructor || '강사 미정') + ' 강사';
+
+      if (c.rating) {
+        document.getElementById('course-rating').textContent = c.rating;
+        document.getElementById('course-rating-wrap').classList.remove('hidden');
+      }
+
+      document.getElementById('course-image').src = c.image || 'Slice 1.png';
+
+      var priceTag = document.getElementById('course-price-tag');
+      var priceStr = fmtPrice(c.price);
+      if (priceStr) {
+        priceTag.querySelector('span').textContent = priceStr;
+        priceTag.classList.remove('hidden');
+      }
+
+      document.getElementById('info-duration').textContent = c.duration || '–';
+      document.getElementById('info-start').textContent = fmtDate(c.startAt);
+      document.getElementById('info-end').textContent = fmtDate(c.endAt);
+      document.getElementById('info-students').textContent = c.liveCount ? c.liveCount.toLocaleString() + '명' : '–';
+
+      var longDescSec = document.getElementById('section-long-desc');
+      if (c.longDesc) {
+        document.getElementById('course-long-desc').textContent = c.longDesc;
+        longDescSec.classList.remove('hidden');
+      }
+
+      var objSec = document.getElementById('section-objectives');
+      if (c.objectives && c.objectives.length) {
+        renderList('objectives-list', c.objectives);
+        objSec.classList.remove('hidden');
+      }
+      var preSec = document.getElementById('section-prerequisites');
+      if (c.prerequisites && c.prerequisites.length) {
+        renderList('prerequisites-list', c.prerequisites);
+        preSec.classList.remove('hidden');
+      }
+
+      if (curriculum && curriculum.length) {
+        renderCurriculum(curriculum);
+      }
+
+      if (c.instructor) {
+        document.getElementById('instructor-avatar').textContent = c.avatarChar || c.instructor.charAt(0);
+        document.getElementById('instructor-name').textContent = c.instructor + ' 강사';
+        document.getElementById('instructor-bio').textContent = c.instructorBio || '강사 소개를 준비 중입니다.';
+      }
+
+      var enrollBtn = document.getElementById('course-enroll-btn');
+      enrollBtn.id = 'enroll-btn-' + id;
+      enrollBtn.setAttribute('onclick', "enrollCourse('" + id + "', '" + c.name.replace(/'/g, "\\'") + "')");
+      var ctaBtn = document.getElementById('cta-enroll-btn');
+      ctaBtn.setAttribute('onclick', "enrollCourse('" + id + "', '" + c.name.replace(/'/g, "\\'") + "')");
+      var communityHref = 'community.html?course=' + encodeURIComponent(id);
+      document.getElementById('course-community-link').href = communityHref;
+      document.getElementById('course-community-tab-link').href = communityHref;
+
+      var commEl = document.getElementById('detail-community-posts');
+      if (commEl && typeof window.loadCoursePostsIntoContainer === 'function') {
+        window.loadCoursePostsIntoContainer(id, commEl);
+      }
+    }
+
+    async function loadCourseFromDb(id) {
+      var sb = window.supabase;
+      var url = window.ONLINE_CLASS_SUPABASE_URL;
+      var key = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+      if (!sb || !url || !key) return { course: null, curriculum: null };
+
+      var client = sb.createClient(url, key, { auth: { persistSession: false } });
+
+      var courseP = client
+        .from('courses')
+        .select('id, name, short_desc, long_desc, track, duration_label, level, instructor_name, instructor_avatar_char, instructor_bio, thumbnail_url, start_at, end_at, rating, live_count, price_krw, objectives, prerequisites, zoom_url')
+        .eq('id', id)
+        .single();
+
+      var curP = client
+        .from('course_curriculum')
+        .select('week_number, title, description, sort_order')
+        .eq('course_id', id)
+        .order('sort_order', { ascending: true });
+
+      var results = await Promise.allSettled([courseP, curP]);
+      var courseRes = results[0].status === 'fulfilled' ? results[0].value : {};
+      var curRes = results[1].status === 'fulfilled' ? results[1].value : {};
+
+      var data = courseRes.data;
+      if (!data) return { course: null, curriculum: null };
+
+      return {
+        course: {
+          name: data.name,
+          track: data.track,
+          duration: data.duration_label,
+          level: data.level,
+          instructor: data.instructor_name,
+          avatarChar: data.instructor_avatar_char,
+          instructorBio: data.instructor_bio,
+          image: data.thumbnail_url,
+          desc: data.short_desc,
+          longDesc: data.long_desc,
+          startAt: data.start_at,
+          endAt: data.end_at,
+          rating: data.rating,
+          liveCount: data.live_count,
+          price: data.price_krw,
+          objectives: data.objectives,
+          prerequisites: data.prerequisites,
+          zoomUrl: data.zoom_url || null
+        },
+        curriculum: curRes.data || []
+      };
+    }
+
+    // 수강 여부 확인 → 줌 버튼 표시 + 수강 여부(boolean) 반환
+    // enrollments는 RLS로 auth.uid() = user_id 인 경우만 SELECT 가능합니다.
+    // persistSession:false 클라이언트로는 JWT가 붙지 않으므로 PostgREST + Bearer 로 직접 조회합니다.
+    async function checkEnrollment(courseId) {
+      var url = window.ONLINE_CLASS_SUPABASE_URL;
+      var key = window.ONLINE_CLASS_SUPABASE_ANON_KEY;
+      if (!url || !key) return false;
+
+      function getStoredSession() {
+        try {
+          var base = String(url).replace(/\/+$/, '');
+          var host = new URL(base + '/auth/v1').hostname;
+          var storageKey = 'sb-' + host.split('.')[0] + '-auth-token';
+          var raw = localStorage.getItem(storageKey);
+          if (!raw) return null;
+          var s = JSON.parse(raw);
+          return (s && s.access_token && s.user && s.user.id) ? s : null;
+        } catch (_) { return null; }
+      }
+
+      var session = getStoredSession();
+      if (!session || !session.user || !session.access_token) return false;
+
+      var APP_SLUG = window.APP_SLUG || 'online-class-landing';
+      var base = String(url).replace(/\/+$/, '');
+      var restUrl =
+        base +
+        '/rest/v1/enrollments?select=id' +
+        '&user_id=eq.' + encodeURIComponent(session.user.id) +
+        '&course_id=eq.' + encodeURIComponent(courseId) +
+        '&app_slug=eq.' + encodeURIComponent(APP_SLUG) +
+        '&limit=1';
+
+      try {
+        var res = await fetch(restUrl, {
+          headers: { apikey: key, Authorization: 'Bearer ' + session.access_token }
+        });
+        if (!res.ok) return false;
+        var rows = await res.json();
+        return Array.isArray(rows) && rows.length > 0;
+      } catch (_) { return false; }
+    }
+
+    function showZoomButtons(zoomUrl) {
+      var raw = String(zoomUrl == null ? '' : zoomUrl).trim();
+      var u = raw;
+      if (!u) return;
+      if (!/^https?:\/\//i.test(u) && !/^zoommtg:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+      var heroZoom = document.getElementById('course-zoom-btn');
+      var ctaZoom = document.getElementById('cta-zoom-btn');
+      if (heroZoom) {
+        heroZoom.setAttribute('data-zoom-url', u);
+        heroZoom.classList.remove('hidden');
+      }
+      if (ctaZoom) {
+        ctaZoom.setAttribute('data-zoom-url', u);
+        ctaZoom.classList.remove('hidden');
+      }
+    }
+
+    (async function initCourseDetail() {
+      initDetailTabs();
+      var id = new URLSearchParams(location.search).get('course') || 'react-nextjs';
+      var fallback = COURSE_DETAIL_FALLBACK[id] || COURSE_DETAIL_FALLBACK['react-nextjs'];
+      var result = await loadCourseFromDb(id);
+      var courseData = result.course || fallback;
+      applyCourseDetail(id, courseData, result.curriculum || []);
+
+      // 수강 여부 확인 (줌 버튼 + 수강평 작성폼에 공통 사용)
+      var appSlug = window.APP_SLUG || 'online-class-landing';
+      var isEnrolled = await checkEnrollment(id);
+
+      var zoomUrl = (result.course && result.course.zoomUrl) || null;
+      if (zoomUrl && isEnrolled) {
+        showZoomButtons(zoomUrl);
+      }
+
+      // 수강신청 직후에도 즉시 줌 버튼·수강평 폼 표시
+      window.__showDetailZoomButtons = function(enrolledCourseId) {
+        if (enrolledCourseId === id) {
+          if (zoomUrl) showZoomButtons(zoomUrl);
+          var wrap = document.getElementById('review-form-wrap');
+          if (wrap) wrap.classList.remove('hidden');
+        }
+      };
+
+      // 수강평 섹션 초기화
+      initReviewSection(id, appSlug, isEnrolled);
+    })();
+  </script>
+</body>
+</html>

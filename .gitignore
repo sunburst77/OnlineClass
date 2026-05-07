@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 선택: 로컬 전용 설정 (원하면 파일명 수정 후 주석 해제)
+# js/config.local.js
